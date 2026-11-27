@@ -6,13 +6,22 @@
 
 <p align="center">
   <b>FMU Tech Inovação · 1ª Edição · 2026.2</b><br>
-  ODS 3 — Saúde e Bem-Estar · Checkpoint 1: Ideação do Projeto
+  ODS 3 — Saúde e Bem-Estar · Checkpoint 2: Protótipo e Evolução do Projeto
 </p>
 
 ---
 
 ## Sumário
 
+**Protótipo (Checkpoint 2)**
+- [O que o protótipo faz](#o-que-o-protótipo-faz)
+- [Evolução desde o Checkpoint 1](#evolução-desde-o-checkpoint-1)
+- [Como executar](#como-executar)
+- [Prints do protótipo](#prints-do-protótipo)
+- [Vídeo de demonstração](#vídeo-de-demonstração)
+- [Tecnologias utilizadas](#tecnologias-utilizadas)
+
+**Proposta (Checkpoint 1)**
 1. [Pitch](#1-pitch)
 2. [O problema](#2-o-problema)
 3. [Bases de dados](#3-bases-de-dados)
@@ -24,6 +33,132 @@
 9. [Estrutura do repositório](#9-estrutura-do-repositório)
 
 ---
+
+# Protótipo (Checkpoint 2)
+
+## O que o protótipo faz
+
+O protótipo executa o **fluxo principal do paciente**, de ponta a ponta e com dados gravados em banco:
+
+1. **Entrada:** o paciente entra com o código que recebeu da UBS (no protótipo, `ELO-001` ou `ELO-002`).
+2. **Hoje:** vê a dose do dia, quantos dias de tratamento já passaram e quando é a próxima dose
+   supervisionada na UBS.
+3. **"Tomei":** registra a dose em um toque. A API grava no banco, não duplica se o paciente tocar duas
+   vezes e não aceita registrar um dia que ainda não chegou.
+4. **Calendário:** o mês inteiro com a situação de cada dia: dose tomada, não registrada, hoje, futura e
+   o dia da dose na UBS.
+
+Em paralelo, o **painel epidemiológico** mostra a série histórica de casos novos de hanseníase no Brasil
+(SINAN/TABNET).
+
+```
+App do paciente (React)  ──pedidos HTTP──▶  API (FastAPI)  ──SQL──▶  Banco (PostgreSQL / SQLite)
+                                              regras do tratamento
+
+Painel epidemiológico (Streamlit)  ──▶  dados públicos do SINAN/TABNET (dados/tratados)
+```
+
+O app nunca acessa o banco diretamente: quem conhece as regras do tratamento é a API. Os pacientes do
+protótipo são **fictícios**, como previsto no Checkpoint 1 (LGPD).
+
+## Evolução desde o Checkpoint 1
+
+| Na proposta (Checkpoint 1) | No protótipo (Checkpoint 2) |
+|---|---|
+| Calendário montado a partir do esquema de 6 ou 12 meses | ✅ A API calcula o calendário seguindo a cartela da PQT-U: dose supervisionada a cada 28 dias e doses diárias entre elas (168 doses no esquema PB, 336 no MB) |
+| Registro da dose em um toque | ✅ Botão "Tomei" grava a dose no banco, com as regras de não duplicar e não registrar dia futuro |
+| API + banco relacional | ✅ FastAPI com 4 rotas documentadas no Swagger e banco em 3ª forma normal (`ubs`, `paciente`, `tratamento`, `dose`) |
+| PostgreSQL | ✅ Roda em PostgreSQL; quem só quer testar usa SQLite, sem instalar nada (o SQLAlchemy troca o banco por uma variável de ambiente) |
+| Acesso separado por usuário (JWT) | ✅ Login do paciente com token JWT válido por 12 horas |
+| Discrição: nada de nome da doença no celular | ✅ Nenhuma tela do app cita a doença; a marca é só "Elo" |
+| Painel epidemiológico com dados do SINAN | ✅ Primeira versão em Streamlit, com a paleta do projeto e sem o ano de 2026, que ainda está incompleto (sugestões do `Sugestoes.md`) |
+| App instalável (PWA) e lembretes discretos | 🔄 O build já gera o manifest e o *service worker* do PWA, e o app já avisa o módulo de lembretes quando a dose é registrada. A notificação em si fica para a banca |
+| Painel da UBS com semáforo, alertas de sintomas, contatos, deploy online | ⏳ Apresentação final (07 e 08/12) |
+
+**Decisões tomadas durante o desenvolvimento**
+
+- **Nada calculável fica guardado no banco.** O tipo de cada dose (em casa ou na UBS), a data de fim e o
+  total de doses saem do esquema e da data de início. Isso mantém o banco em 3FN e evita que ele se
+  contradiga.
+- **Dados fictícios relativos à data de hoje.** O script `api/seed.py` cria os pacientes com datas
+  contadas a partir do dia em que é executado, então a demonstração sempre mostra um tratamento em
+  andamento.
+- **Simplificação assumida:** o protótipo considera que todas as doses supervisionadas acontecem no
+  prazo. Na prática o paciente pode atrasar (o limite é 9 meses no PB e 18 no MB); recalcular o
+  calendário a partir da data real da dose na UBS é a evolução prevista.
+
+## Como executar
+
+**Pré-requisitos:** [Git](https://git-scm.com), [Python 3.11+](https://www.python.org) e
+[Node.js](https://nodejs.org) (versão LTS).
+
+**Instalação** (uma vez só):
+
+```bash
+git clone https://github.com/lucas144z/elo-hanseniase.git
+cd elo-hanseniase
+pip install -r requirements.txt
+cd app
+npm install
+cd ..
+```
+
+**Para rodar**, abra um terminal para cada parte, todos na pasta `elo-hanseniase`:
+
+| Terminal | Comandos | Abrir no navegador |
+|---|---|---|
+| 1. API | `python -m api.seed` (cria o banco com os pacientes fictícios)<br>`python -m uvicorn api.main:app --reload` | http://localhost:8000/docs |
+| 2. App do paciente | `cd app`<br>`npm run dev` | http://localhost:5173 |
+| 3. Painel epidemiológico | `streamlit run painel/app.py` | http://localhost:8501 |
+
+No app, entre com **`ELO-001`** (Maria, esquema de 12 meses) ou **`ELO-002`** (João, esquema de 6 meses).
+A API precisa estar rodando antes do app; se não estiver, o app avisa "Sem conexão com o servidor".
+
+Sem configuração, a API usa SQLite (arquivo `api/elo.db`). Para usar PostgreSQL, veja
+[`api/README.md`](api/README.md). Detalhes de cada parte: [`api/`](api/README.md),
+[`app/`](app/README.md) e [`painel/`](painel/README.md).
+
+## Prints do protótipo
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/prints/01-entrada.png" width="190"><br>Entrada</td>
+    <td align="center"><img src="docs/prints/02-hoje.png" width="190"><br>Hoje</td>
+    <td align="center"><img src="docs/prints/03-dose-registrada.png" width="190"><br>Depois do "Tomei"</td>
+    <td align="center"><img src="docs/prints/04-calendario.png" width="190"><br>Calendário</td>
+  </tr>
+</table>
+
+**API documentada automaticamente (Swagger)**
+
+<img src="docs/prints/08-api.png" width="780">
+
+**Painel epidemiológico**
+
+<img src="docs/prints/09-painel-brasil.png" width="780">
+
+## Vídeo de demonstração
+
+🎬 **[Assista à demonstração do protótipo](LINK_DO_VIDEO)**
+
+## Tecnologias utilizadas
+
+| Camada | Tecnologia |
+|---|---|
+| App do paciente | React 18 + Vite 5, PWA com `vite-plugin-pwa` |
+| API | Python + FastAPI + Uvicorn, validação com Pydantic |
+| Banco de dados | PostgreSQL (SQLite para testes locais), acessado com SQLAlchemy 2 |
+| Autenticação | JWT (PyJWT) |
+| Painel epidemiológico | Streamlit + Plotly + pandas |
+| Dados | SINAN/TABNET (DATASUS), públicos e agregados |
+| Versionamento | Git + GitHub |
+
+Do que foi planejado no Checkpoint 1, ainda não entraram: Web Push (notificações com o app fechado),
+Alembic (migrações), PySUS (microdados do SINAN) e Docker Compose. Eles fazem parte da etapa da banca.
+
+---
+
+# Proposta (Checkpoint 1)
 
 ## 1. Pitch
 
@@ -172,8 +307,8 @@ Detalhes e justificativas em [`identidade-visual/`](identidade-visual/README.md)
 | Etapa | Data | Entrega |
 |---|---|---|
 | ✅ Checkpoint 1 — Ideação | 19/10 a 23/10 | Problema, dados, proposta, identidade visual e pitch (este README) |
-| Checkpoint 2 — Protótipo | 09/11 a 13/11 | App do paciente (calendário, lembrete, registro de dose), API + banco, painel epidemiológico com dados do SINAN |
-| Apresentação final — Banca | 07 e 08/12 | Painel da equipe com semáforo de adesão, alertas de sintomas, deploy online e demonstração |
+| ✅ Checkpoint 2 — Protótipo | 09/11 a 27/11 (prazo adiado) | App do paciente (calendário e registro de dose), API + banco em 3FN, painel epidemiológico com dados do SINAN |
+| Apresentação final — Banca | 07 e 08/12 | Lembretes e PWA instalável, painel da equipe com semáforo de adesão, alertas de sintomas, deploy online e demonstração |
 
 ## 8. Integrantes
 
@@ -190,12 +325,18 @@ Detalhes e justificativas em [`identidade-visual/`](identidade-visual/README.md)
 
 ```
 elo-hanseniase/
-├── README.md                 ← proposta completa (este arquivo)
+├── README.md                 ← este arquivo
+├── api/                      ← API em FastAPI: rotas, regras do tratamento, banco e dados fictícios
+├── app/                      ← app do paciente (PWA em React + Vite)
+├── painel/                   ← painel epidemiológico (Streamlit)
 ├── dados/
 │   ├── README.md             ← fontes e notas sobre os dados
 │   ├── brutos/               ← extrações originais do TABNET
 │   └── tratados/             ← CSVs limpos
-├── docs/graficos/            ← gráficos usados neste README
+├── docs/
+│   ├── graficos/             ← gráficos do Checkpoint 1
+│   ├── modelagem/            ← modelagem do banco
+│   └── prints/               ← prints do protótipo
 ├── identidade-visual/        ← logo, paleta e tipografia
 ├── scripts/tratar_dados.py   ← limpa os dados e gera os gráficos
 └── requirements.txt
