@@ -30,6 +30,7 @@ class Paciente(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     codigo: Mapped[str] = mapped_column(String(20), unique=True)  # usado no login, ex.: ELO-001
+    senha_hash: Mapped[str] = mapped_column(String(255))  # hash Argon2id; nunca senha pura
     nome: Mapped[str] = mapped_column(String(120))
     ubs_id: Mapped[int] = mapped_column(ForeignKey("ubs.id"))
 

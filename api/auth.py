@@ -1,8 +1,4 @@
-"""Login do paciente com JWT.
-
-No protótipo o paciente entra só com o código (ex.: ELO-001). Na versão final
-o código vem junto com uma senha ou um PIN definido na UBS.
-"""
+"""Sessões JWT do paciente, criadas após validação do código e da senha."""
 import os
 from datetime import datetime, timedelta, timezone
 

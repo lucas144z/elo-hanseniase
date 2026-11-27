@@ -11,7 +11,8 @@ npm install
 npm run dev
 ```
 
-Abra **http://localhost:5173** e entre com `ELO-001`. Para ver como celular no Chrome:
+Abra **http://localhost:5173** e entre com `ELO-001` e a senha `EloTeste123!`. Todos os oito
+pacientes fictícios usam essa senha depois de rodar o seed. Para ver como celular no Chrome:
 F12 e depois Ctrl+Shift+M.
 
 Para testar a instalação e o modo offline (o service worker só funciona no build):
@@ -25,7 +26,7 @@ npm run preview   # http://localhost:4173
 
 | Tela | Arquivo | Responsável |
 |---|---|---|
-| Entrada (código do paciente) | `src/telas/Entrada.jsx` | Lucas |
+| Entrada (código e senha do paciente) | `src/telas/Entrada.jsx` | Lucas |
 | Hoje (botão "Tomei") | `src/telas/Hoje.jsx` | Lucas |
 | Calendário do mês | `src/telas/Calendario.jsx` | Lucas |
 | Lembrete | `src/lembretes/ConfigLembrete.jsx` | Rodrigo |

@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict
 
 class LoginEntrada(BaseModel):
     codigo: str
+    senha: str
 
 
 class Token(BaseModel):

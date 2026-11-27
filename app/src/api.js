@@ -64,8 +64,8 @@ async function chamar(caminho, opcoes = {}) {
   return corpo
 }
 
-export async function entrar(codigo) {
-  const dados = await chamar('/login', { method: 'POST', body: JSON.stringify({ codigo }) })
+export async function entrar(codigo, senha) {
+  const dados = await chamar('/login', { method: 'POST', body: JSON.stringify({ codigo, senha }) })
   gravar(CHAVE_TOKEN, dados.access_token)
   gravar(CHAVE_NOME, dados.nome)
   return dados

@@ -2,50 +2,81 @@
 
 Responsável: Renato.
 
-As tabelas estão em [`api/models.py`](../../api/models.py) e seguem a 3ª forma normal:
+## Diagrama entidade-relacionamento
 
-```
-ubs 1──N paciente 1──N tratamento 1──N dose
-```
+![Diagrama entidade-relacionamento do banco do Elo](der.svg)
 
-| Tabela | Colunas |
-|---|---|
-| `ubs` | id, nome, municipio, uf |
-| `paciente` | id, codigo (único), nome, ubs_id → ubs |
-| `tratamento` | id, paciente_id → paciente, esquema (PB ou MB), data_inicio |
-| `dose` | id, tratamento_id → tratamento, data, registrada_em (único por tratamento + data) |
+O diagrama representa o banco implementado pela API. `ubs` atende vários pacientes; cada paciente
+tem um cadastro em uma UBS e pode ter vários tratamentos; cada tratamento pode registrar várias
+doses. As chaves estrangeiras preservam esses vínculos. A senha é guardada como hash Argon2id em
+`paciente.senha_hash`.
 
-O tipo da dose (diária ou supervisionada), a data de fim e o total de doses não ficam
-guardados: são calculados a partir do esquema e da data de início (`api/calendario.py`).
+## Dicionário de dados
 
-## A fazer
+Tipos abaixo correspondem aos tipos SQL usuais gerados pelo SQLAlchemy. `PK` identifica a chave
+primária; `FK` identifica uma chave estrangeira. Campos obrigatórios são `NOT NULL`.
 
-### 1. Alimentar o banco: `api/seed.py` (até quinta, meio-dia)
+### `ubs` — unidades básicas de saúde
 
-Os dados entram **pelo seed**, não digitados no pgAdmin: assim todo mundo que rodar
-`python -m api.seed` tem os mesmos pacientes.
+| Coluna | Tipo | Obrigatória | Chave / regra | Descrição | Exemplo |
+|---|---|---:|---|---|---|
+| `id` | INTEGER | Sim | PK | Identificador da UBS | `1` |
+| `nome` | VARCHAR(120) | Sim |  | Nome da unidade | `UBS Jardim das Flores` |
+| `municipio` | VARCHAR(80) | Sim |  | Município da unidade | `Cuiabá` |
+| `uf` | VARCHAR(2) | Sim |  | Sigla do estado | `MT` |
 
-- [ ] Pelo menos 3 UBS (sugestão: municípios de MT, MA e PA, os estados com mais casos)
-- [ ] Pelo menos 8 pacientes, com perfis diferentes:
-  - em dia (toma quase todas as doses)
-  - irregular (esquece várias)
-  - **abandono**: tomou bem no começo e parou há uns 15 dias (precisa de um parâmetro novo em `registrar_doses`)
-  - começou ontem
-  - quase terminando o tratamento
-  - PB e MB misturados
-- [ ] Manter `ELO-001` e `ELO-002` como estão (são usados no README, nos prints e no vídeo)
-- [ ] Nomes inventados, códigos `ELO-003`, `ELO-004`...; datas sempre relativas a `hoje()`
+### `paciente` — pessoas acompanhadas pelo Elo
 
-Para testar: `python -m api.seed`, subir a API e entrar no app com os códigos novos.
+| Coluna | Tipo | Obrigatória | Chave / regra | Descrição | Exemplo |
+|---|---|---:|---|---|---|
+| `id` | INTEGER | Sim | PK | Identificador interno | `1` |
+| `codigo` | VARCHAR(20) | Sim | Único | Código de acesso entregue pela UBS | `ELO-001` |
+| `senha_hash` | VARCHAR(255) | Sim |  | Hash de senha Argon2id, com salt e parâmetros incluídos | `$argon2id$...` |
+| `nome` | VARCHAR(120) | Sim |  | Nome fictício no seed; em uso real, dado pessoal | `Maria Aparecida` |
+| `ubs_id` | INTEGER | Sim | FK → `ubs.id` | UBS de referência do paciente | `1` |
 
-### 2. Documentar a modelagem (até quinta à noite)
+### `tratamento` — esquemas terapêuticos
 
-- [ ] Diagrama (DER) em `docs/modelagem/der.png`. No pgAdmin: botão direito no banco →
-  **ERD For Database** → exportar imagem. No DBeaver (SQLite): aba **ER Diagram** da conexão.
-- [ ] Dicionário de dados neste arquivo: tabela, coluna, tipo, obrigatória, descrição, exemplo
-- [ ] Justificativa curta de 1FN, 2FN e 3FN para as quatro tabelas
+| Coluna | Tipo | Obrigatória | Chave / regra | Descrição | Exemplo |
+|---|---|---:|---|---|---|
+| `id` | INTEGER | Sim | PK | Identificador do tratamento | `1` |
+| `paciente_id` | INTEGER | Sim | FK → `paciente.id` | Paciente a quem pertence o tratamento | `1` |
+| `esquema` | VARCHAR(2) | Sim | CHECK: `PB` ou `MB` | Classificação do esquema | `MB` |
+| `data_inicio` | DATE | Sim |  | Primeiro dia do tratamento | `2026-09-13` |
 
-### 3. Se sobrar tempo (para a banca)
+### `dose` — doses registradas
 
-- [ ] Modelar no DER, sem mexer na API, as tabelas `sintoma` ("Estou sentindo algo") e
-  `contato` (contatos da casa examinados), que estão na proposta do CP1
+| Coluna | Tipo | Obrigatória | Chave / regra | Descrição | Exemplo |
+|---|---|---:|---|---|---|
+| `id` | INTEGER | Sim | PK | Identificador do registro | `1` |
+| `tratamento_id` | INTEGER | Sim | FK → `tratamento.id` | Tratamento a que a dose pertence | `1` |
+| `data` | DATE | Sim | Único com `tratamento_id` | Dia a que a dose se refere | `2026-11-27` |
+| `registrada_em` | DATETIME | Sim |  | Instante em que a dose foi registrada | `2026-11-27 08:30` |
+
+## Normalização
+
+- **1FN:** cada campo guarda um valor por linha; não há listas de pacientes, tratamentos ou doses
+  dentro de uma coluna. Cada dose é uma linha própria.
+- **2FN:** cada tabela usa uma chave primária simples (`id`), então nenhum atributo não chave
+  depende apenas de parte de uma chave composta. Em `dose`, a regra única
+  (`tratamento_id`, `data`) também representa o fato de que existe no máximo um registro por dia
+  de tratamento.
+- **3FN:** os atributos descrevem a chave, a chave toda e nada além da chave. Por exemplo, nome,
+  município e UF da UBS ficam em `ubs`; `paciente` guarda apenas `ubs_id`, sem repetir esses dados.
+  Esquema e início ficam no tratamento; datas de fim, quantidade de doses e tipo diária/supervisionada
+  são derivados pelas regras do calendário e não duplicados na tabela.
+
+## Dados fictícios para demonstração
+
+O comando `python -m api.seed` recria o banco e gera três UBS e oito pacientes inventados. As datas
+partem da data atual e a rotina inclui perfis em dia, irregulares, com pausa de 15 dias, início
+ontem e tratamento PB próximo do fim; os esquemas PB e MB estão representados. A senha de teste
+para todos é `EloTeste123!`; o seed salva somente o hash Argon2id.
+
+> O seed apaga e recria as tabelas. Rode somente no banco de demonstração, nunca em uma base com
+> dados que devam ser preservados.
+
+## Armazenamento de senhas
+
+O fluxo de login e os conceitos de segurança estão documentados em
+[`seguranca-senhas.md`](seguranca-senhas.md).
