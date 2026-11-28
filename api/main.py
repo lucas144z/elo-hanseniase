@@ -16,6 +16,7 @@ from . import calendario as cal
 from .auth import criar_token, paciente_logado
 from .database import Base, engine, get_db
 from .models import Dose, Paciente, Tratamento
+from .senhas import criar_hash, hash_desatualizado, verificar_senha
 from .schemas import DiaCalendario, DoseEntrada, DoseSaida, LoginEntrada, Token, TratamentoSaida
 
 
@@ -52,8 +53,11 @@ def raiz():
 def login(entrada: LoginEntrada, db: Session = Depends(get_db)):
     codigo = entrada.codigo.strip().upper()
     paciente = db.scalar(select(Paciente).where(Paciente.codigo == codigo))
-    if paciente is None:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Código não encontrado.")
+    if paciente is None or not verificar_senha(entrada.senha, paciente.senha_hash):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Código ou senha inválidos.")
+    if hash_desatualizado(paciente.senha_hash):
+        paciente.senha_hash = criar_hash(entrada.senha)
+        db.commit()
     return Token(access_token=criar_token(paciente.id), nome=paciente.nome)
 
 

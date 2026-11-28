@@ -3,6 +3,7 @@ import { entrar } from '../api'
 
 export default function Entrada({ aoEntrar }) {
   const [codigo, setCodigo] = useState('')
+  const [senha, setSenha] = useState('')
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
 
@@ -11,7 +12,7 @@ export default function Entrada({ aoEntrar }) {
     setEnviando(true)
     setErro('')
     try {
-      await entrar(codigo)
+      await entrar(codigo, senha)
       aoEntrar()
     } catch (e) {
       setErro(e.message)
@@ -39,13 +40,22 @@ export default function Entrada({ aoEntrar }) {
           autoCapitalize="characters"
           required
         />
+        <label htmlFor="senha">Sua senha</label>
+        <input
+          id="senha"
+          type="password"
+          value={senha}
+          onChange={(e) => setSenha(e.target.value)}
+          autoComplete="current-password"
+          required
+        />
         <button className="botao" disabled={enviando}>
           {enviando ? 'Entrando…' : 'Entrar'}
         </button>
         {erro && <p className="erro">{erro}</p>}
       </form>
 
-      <p className="dica">O código é entregue pela sua UBS. Para testar: ELO-001 ou ELO-002.</p>
+      <p className="dica">O código e a senha são entregues pela sua UBS. Use os dados de demonstração informados na documentação.</p>
     </div>
   )
 }

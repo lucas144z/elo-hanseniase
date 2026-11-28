@@ -7,14 +7,20 @@ FastAPI + SQLAlchemy. Guarda pacientes, tratamentos e doses e calcula o calendá
 Todos os comandos são rodados **da raiz do repositório**.
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python -m api.seed                       # cria o banco com dados fictícios
 python -m uvicorn api.main:app --reload  # sobe a API em http://localhost:8000
 ```
 
+Se o editor continuar sinalizando `argon2` como import ausente, selecione nele o mesmo interpretador
+Python em que o comando acima instalou as dependências. O pacote se chama `argon2-cffi`, mas o
+import no código é `argon2`.
+
 Abra **http://localhost:8000/docs** para ver e testar as rotas no navegador.
 
-Códigos de teste: `ELO-001` (esquema MB, 12 meses) e `ELO-002` (esquema PB, 6 meses).
+Dados de demonstração: códigos `ELO-001` a `ELO-008`, todos com a senha `EloTeste123!`.
+Os nomes e registros são fictícios. O seed recria o banco, portanto use somente em ambiente
+de demonstração.
 
 ## Usar PostgreSQL (opcional)
 
@@ -32,7 +38,7 @@ Sem configurar nada, a API usa SQLite (`api/elo.db`). Para usar PostgreSQL:
 
 | Rota | O que faz |
 |---|---|
-| `POST /login` | recebe `{"codigo": "ELO-001"}` e devolve o token (JWT) |
+| `POST /login` | recebe `{"codigo": "ELO-001", "senha": "..."}` e devolve o token (JWT) |
 | `GET /tratamento` | resumo do tratamento: dia atual, doses tomadas, próxima dose na UBS |
 | `GET /doses?mes=AAAA-MM` | cada dia do mês com o tipo (diária ou supervisionada) e o status |
 | `POST /doses` | registra a dose de hoje (não duplica se já estiver registrada) |
@@ -47,6 +53,6 @@ As rotas de tratamento e doses exigem o cabeçalho `Authorization: Bearer <token
 | `calendario.py` | regras do tratamento (supervisionada a cada 28 dias, status de cada dia) |
 | `models.py` | tabelas: `ubs`, `paciente`, `tratamento`, `dose` |
 | `schemas.py` | formato dos dados que entram e saem |
-| `auth.py` | login com JWT |
+| `auth.py`, `senhas.py` | sessão JWT e hash Argon2id das senhas |
 | `database.py` | conexão (SQLite por padrão; PostgreSQL com a variável `DATABASE_URL`) |
 | `seed.py` | dados fictícios |

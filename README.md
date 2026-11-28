@@ -281,7 +281,7 @@ equipe vê na hora, e não semanas depois na ficha de papel.
 | ORM / migrações | **SQLAlchemy + Alembic** | Versiona a estrutura do banco junto com o código |
 | Tratamento de dados | **pandas** + **PySUS** | pandas para limpar as extrações do TABNET (já usado em `scripts/tratar_dados.py`); PySUS baixa os microdados do SINAN direto do DATASUS |
 | Painéis (equipe e epidemiológico) | **Streamlit + Plotly** | Painel interativo escrito só em Python, sem precisar de outro front-end — cabe no prazo do semestre |
-| Autenticação | **JWT** (FastAPI) | Separa o acesso do paciente e o da equipe; cada um vê só o que lhe cabe |
+| Autenticação | **JWT** + **Argon2id** | O JWT mantém a sessão e o banco armazena hashes de senha com salt, nunca senhas em texto puro; veja [`docs/modelagem/seguranca-senhas.md`](docs/modelagem/seguranca-senhas.md) |
 | Ambiente e deploy | **Docker Compose**; Render / Streamlit Community Cloud | Todo o grupo roda o mesmo ambiente; hospedagem gratuita para a banca acessar |
 | Versionamento | **Git + GitHub** | Histórico do projeto e participação de cada integrante |
 
