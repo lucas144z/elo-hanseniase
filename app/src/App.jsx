@@ -4,6 +4,7 @@ import Entrada from './telas/Entrada'
 import Hoje from './telas/Hoje'
 import Calendario from './telas/Calendario'
 import ConfigLembrete from './lembretes/ConfigLembrete'
+import { iniciarLembretes } from './lembretes'
 
 const ABAS = [
   { id: 'hoje', rotulo: 'Hoje', Tela: Hoje },
@@ -14,6 +15,11 @@ const ABAS = [
 export default function App() {
   const [logado, setLogado] = useState(temSessao())
   const [aba, setAba] = useState('hoje')
+
+  // Lembrete diário: confere o horário ao abrir o app e agenda o próximo aviso
+  useEffect(() => {
+    iniciarLembretes()
+  }, [])
 
   // Se o token expirar no meio do uso, volta para a tela de entrada
   useEffect(() => {

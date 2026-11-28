@@ -17,10 +17,14 @@ export default defineConfig({
         theme_color: '#5B2A86',
         background_color: '#F6F3FA',
         icons: [
-          // TODO (Rodrigo): gerar public/icons/elo-192.png e public/icons/elo-512.png
-          // { src: '/icons/elo-192.png', sizes: '192x192', type: 'image/png' },
-          // { src: '/icons/elo-512.png', sizes: '512x512', type: 'image/png' },
+          // elos do logo em fundo roxo, sem cruz nem nome da doença
+          { src: '/icons/elo-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: '/icons/elo-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
         ],
+      },
+      workbox: {
+        // aviso em segundo plano e clique na notificação (módulo de lembretes do Rodrigo)
+        importScripts: ['lembretes-sw.js'],
       },
     }),
   ],

@@ -6,9 +6,9 @@
 | `02-hoje.png` | tela "Hoje" com o botão "Tomei" | ✅ |
 | `03-dose-registrada.png` | depois de tocar em "Tomei" | ✅ |
 | `04-calendario.png` | calendário do mês | ✅ |
-| `05-lembrete-config.png` | tela de configurar lembrete | aguarda a parte de lembretes |
-| `06-notificacao.png` | notificação "Elo — Já marcou o de hoje?" | aguarda a parte de lembretes |
-| `07-instalado.png` | ícone do app instalado | aguarda os ícones do PWA |
+| `05-lembrete-config.png` | tela de configurar lembrete | ✅ |
+| `06-notificacao.png` | notificação "Elo — Já marcou o de hoje?" | tirar no celular ou no Windows (a notificação aparece fora do navegador) |
+| `07-instalado.png` | ícone do app instalado | tirar no celular depois de instalar |
 | `08-api.png` | http://localhost:8000/docs | ✅ |
 | `09-painel-brasil.png` | painel epidemiológico, visão Brasil | ✅ |
 | `10-painel-uf.png` | painel, por UF | ✅ |

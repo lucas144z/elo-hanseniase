@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Elo">
-<defs><clipPath id="c"><rect x="216" y="300" width="80" height="80"/></clipPath></defs>
-<rect width="512" height="512" rx="112" fill="#0f766e"/>
-<g fill="none" stroke-width="40">
-<circle cx="200" cy="256" r="100" stroke="#fff"/>
-<circle cx="312" cy="256" r="100" stroke="#0f766e" stroke-width="64"/>
-<circle cx="312" cy="256" r="100" stroke="#fff"/>
-<g clip-path="url(#c)"><circle cx="200" cy="256" r="100" stroke="#0f766e" stroke-width="64"/><circle cx="200" cy="256" r="100" stroke="#fff"/></g>
-</g></svg>

@@ -4,7 +4,7 @@ import { ler, salvar, hoje, jaMarcadoHoje } from './armazenamento.js';
 const TITULO = 'Elo';
 const CORPO = 'Já marcou o de hoje?';
 const TAG = 'lembrete-diario';
-const ICONE = 'public/icons/icon-192.png'; // elos do logo, sem cruz
+const ICONE = '/icons/elo-192.png'; // elos do logo, sem cruz (pasta public/ do Vite)
 
 export async function pedirPermissao() {
   if (!('Notification' in window)) return 'unsupported';

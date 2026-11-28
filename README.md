@@ -48,6 +48,9 @@ O protótipo executa o **fluxo principal do paciente**, de ponta a ponta e com d
    vezes e não aceita registrar um dia que ainda não chegou.
 4. **Calendário:** o mês inteiro com a situação de cada dia: dose tomada, não registrada, hoje, futura e
    o dia da dose na UBS.
+5. **Lembrete:** o paciente escolhe o horário e recebe o aviso "Elo — Já marcou o de hoje?", sem o nome
+   da doença. Se ele já tocou em "Tomei", o aviso do dia não aparece. O app pode ser instalado no
+   celular, com o ícone dos elos.
 
 Em paralelo, o **painel epidemiológico** mostra os casos novos de hanseníase no Brasil e por UF
 (SINAN/TABNET), com filtros de período e de UF em destaque.
@@ -74,7 +77,7 @@ protótipo são **fictícios**, como previsto no Checkpoint 1 (LGPD).
 | Pacientes fictícios | ✅ 3 UBS (MT, MA e PA, estados com mais casos) e 8 pacientes com perfis diferentes: em dia, irregular, começando, perto do fim e um em **possível abandono**, que vai alimentar o semáforo da UBS |
 | Discrição: nada de nome da doença no celular | ✅ Nenhuma tela do app cita a doença; a marca é só "Elo". A mensagem do lembrete ficou mais discreta: de "Hora do seu cuidado 💜" para **"Já marcou o de hoje?"** |
 | Painel epidemiológico com dados do SINAN | ✅ Números de destaque, série nacional com a pandemia marcada, comparação pré/durante/pós-pandemia, casos por sexo, casos por UF com Mato Grosso em destaque, ranking e notas de limitação, seguindo as sugestões do [`Sugestoes.md`](Sugestoes.md) |
-| App instalável (PWA) e lembretes discretos | 🔄 O build já gera o manifest e o *service worker* do PWA, e o app já avisa o módulo de lembretes quando a dose é registrada. O módulo de lembretes (horário, aviso e cancelamento ao tocar em "Tomei") está pronto e em integração ao app |
+| App instalável (PWA) e lembretes discretos | ✅ App instalável com ícone neutro (os elos, sem cruz) e aviso diário no horário escolhido, cancelado quando o paciente toca em "Tomei". O aviso com o app **fechado** ainda depende do navegador; o envio garantido por Web Push fica para a banca |
 | Painel da UBS com semáforo, alertas de sintomas, contatos, deploy online | ⏳ Apresentação final (07 e 08/12) |
 
 **Decisões tomadas durante o desenvolvimento**
@@ -125,10 +128,11 @@ Sem configuração, a API usa SQLite (arquivo `api/elo.db`). Para usar PostgreSQ
 
 <table>
   <tr>
-    <td align="center"><img src="docs/prints/01-entrada.png" width="190"><br>Entrada</td>
-    <td align="center"><img src="docs/prints/02-hoje.png" width="190"><br>Hoje</td>
-    <td align="center"><img src="docs/prints/03-dose-registrada.png" width="190"><br>Depois do "Tomei"</td>
-    <td align="center"><img src="docs/prints/04-calendario.png" width="190"><br>Calendário</td>
+    <td align="center"><img src="docs/prints/01-entrada.png" width="165"><br>Entrada</td>
+    <td align="center"><img src="docs/prints/02-hoje.png" width="165"><br>Hoje</td>
+    <td align="center"><img src="docs/prints/03-dose-registrada.png" width="165"><br>Depois do "Tomei"</td>
+    <td align="center"><img src="docs/prints/04-calendario.png" width="165"><br>Calendário</td>
+    <td align="center"><img src="docs/prints/05-lembrete-config.png" width="165"><br>Lembrete</td>
   </tr>
 </table>
 
@@ -150,7 +154,8 @@ Sem configuração, a API usa SQLite (arquivo `api/elo.db`). Para usar PostgreSQ
 
 | Camada | Tecnologia |
 |---|---|
-| App do paciente | React 18 + Vite 5, PWA com `vite-plugin-pwa` |
+| App do paciente | React 18 + Vite 5, PWA com `vite-plugin-pwa` (Workbox) |
+| Lembretes | Notifications API + service worker, com *periodic background sync* onde o navegador oferece |
 | API | Python + FastAPI + Uvicorn, validação com Pydantic |
 | Banco de dados | PostgreSQL (SQLite para testes locais), acessado com SQLAlchemy 2 |
 | Autenticação | JWT (PyJWT) para a sessão e Argon2id (`argon2-cffi`) para as senhas |
@@ -158,7 +163,7 @@ Sem configuração, a API usa SQLite (arquivo `api/elo.db`). Para usar PostgreSQ
 | Dados | SINAN/TABNET (DATASUS), públicos e agregados |
 | Versionamento | Git + GitHub |
 
-Do que foi planejado no Checkpoint 1, ainda não entraram: Web Push (notificações com o app fechado),
+Do que foi planejado no Checkpoint 1, ainda não entraram: Web Push (aviso garantido com o app fechado),
 Alembic (migrações), PySUS (microdados do SINAN) e Docker Compose. Eles fazem parte da etapa da banca.
 
 ---
