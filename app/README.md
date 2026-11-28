@@ -40,4 +40,4 @@ com `VITE_API_URL=http://endereco-da-api`.
   `elo-512.png` (a partir de `public/logo-icone.svg`) e descomentar as linhas dos ícones.
 - `src/lembretes/index.js`: `marcarDoseDeHoje()` já é chamada quando o paciente toca em "Tomei".
 - `src/lembretes/ConfigLembrete.jsx`: tela de escolher o horário.
-- A notificação diz só "Hora do seu cuidado 💜", nunca o nome da doença.
+- A notificação diz só "Elo — Já marcou o de hoje?", nunca o nome da doença.

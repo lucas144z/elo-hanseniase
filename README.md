@@ -40,7 +40,8 @@
 
 O protótipo executa o **fluxo principal do paciente**, de ponta a ponta e com dados gravados em banco:
 
-1. **Entrada:** o paciente entra com o código que recebeu da UBS (no protótipo, `ELO-001` ou `ELO-002`).
+1. **Entrada:** o paciente entra com o código e a senha que recebeu da UBS. A senha é guardada no banco
+   só como hash Argon2id, nunca em texto puro.
 2. **Hoje:** vê a dose do dia, quantos dias de tratamento já passaram e quando é a próxima dose
    supervisionada na UBS.
 3. **"Tomei":** registra a dose em um toque. A API grava no banco, não duplica se o paciente tocar duas
@@ -48,8 +49,8 @@ O protótipo executa o **fluxo principal do paciente**, de ponta a ponta e com d
 4. **Calendário:** o mês inteiro com a situação de cada dia: dose tomada, não registrada, hoje, futura e
    o dia da dose na UBS.
 
-Em paralelo, o **painel epidemiológico** mostra a série histórica de casos novos de hanseníase no Brasil
-(SINAN/TABNET).
+Em paralelo, o **painel epidemiológico** mostra os casos novos de hanseníase no Brasil e por UF
+(SINAN/TABNET), com filtros de período e de UF em destaque.
 
 ```
 App do paciente (React)  ──pedidos HTTP──▶  API (FastAPI)  ──SQL──▶  Banco (PostgreSQL / SQLite)
@@ -67,12 +68,13 @@ protótipo são **fictícios**, como previsto no Checkpoint 1 (LGPD).
 |---|---|
 | Calendário montado a partir do esquema de 6 ou 12 meses | ✅ A API calcula o calendário seguindo a cartela da PQT-U: dose supervisionada a cada 28 dias e doses diárias entre elas (168 doses no esquema PB, 336 no MB) |
 | Registro da dose em um toque | ✅ Botão "Tomei" grava a dose no banco, com as regras de não duplicar e não registrar dia futuro |
-| API + banco relacional | ✅ FastAPI com 4 rotas documentadas no Swagger e banco em 3ª forma normal (`ubs`, `paciente`, `tratamento`, `dose`) |
+| API + banco relacional | ✅ FastAPI com 4 rotas documentadas no Swagger e banco em 3ª forma normal (`ubs`, `paciente`, `tratamento`, `dose`), com DER, dicionário de dados e justificativa das formas normais em [`docs/modelagem/`](docs/modelagem/README.md) |
 | PostgreSQL | ✅ Roda em PostgreSQL; quem só quer testar usa SQLite, sem instalar nada (o SQLAlchemy troca o banco por uma variável de ambiente) |
-| Acesso separado por usuário (JWT) | ✅ Login do paciente com token JWT válido por 12 horas |
-| Discrição: nada de nome da doença no celular | ✅ Nenhuma tela do app cita a doença; a marca é só "Elo" |
-| Painel epidemiológico com dados do SINAN | ✅ Primeira versão em Streamlit, com a paleta do projeto e sem o ano de 2026, que ainda está incompleto (sugestões do `Sugestoes.md`) |
-| App instalável (PWA) e lembretes discretos | 🔄 O build já gera o manifest e o *service worker* do PWA, e o app já avisa o módulo de lembretes quando a dose é registrada. A notificação em si fica para a banca |
+| Acesso separado por usuário (JWT) | ✅ Login com código e senha; a senha fica guardada como hash Argon2id ([`docs/modelagem/seguranca-senhas.md`](docs/modelagem/seguranca-senhas.md)) e a sessão é um token JWT válido por 12 horas |
+| Pacientes fictícios | ✅ 3 UBS (MT, MA e PA, estados com mais casos) e 8 pacientes com perfis diferentes: em dia, irregular, começando, perto do fim e um em **possível abandono**, que vai alimentar o semáforo da UBS |
+| Discrição: nada de nome da doença no celular | ✅ Nenhuma tela do app cita a doença; a marca é só "Elo". A mensagem do lembrete ficou mais discreta: de "Hora do seu cuidado 💜" para **"Já marcou o de hoje?"** |
+| Painel epidemiológico com dados do SINAN | ✅ Números de destaque, série nacional com a pandemia marcada, comparação pré/durante/pós-pandemia, casos por sexo, casos por UF com Mato Grosso em destaque, ranking e notas de limitação, seguindo as sugestões do [`Sugestoes.md`](Sugestoes.md) |
+| App instalável (PWA) e lembretes discretos | 🔄 O build já gera o manifest e o *service worker* do PWA, e o app já avisa o módulo de lembretes quando a dose é registrada. O módulo de lembretes (horário, aviso e cancelamento ao tocar em "Tomei") está pronto e em integração ao app |
 | Painel da UBS com semáforo, alertas de sintomas, contatos, deploy online | ⏳ Apresentação final (07 e 08/12) |
 
 **Decisões tomadas durante o desenvolvimento**
@@ -97,7 +99,7 @@ protótipo são **fictícios**, como previsto no Checkpoint 1 (LGPD).
 ```bash
 git clone https://github.com/lucas144z/elo-hanseniase.git
 cd elo-hanseniase
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 cd app
 npm install
 cd ..
@@ -111,7 +113,8 @@ cd ..
 | 2. App do paciente | `cd app`<br>`npm run dev` | http://localhost:5173 |
 | 3. Painel epidemiológico | `streamlit run painel/app.py` | http://localhost:8501 |
 
-No app, entre com **`ELO-001`** (Maria, esquema de 12 meses) ou **`ELO-002`** (João, esquema de 6 meses).
+No app, entre com o código **`ELO-001`** e a senha **`EloTeste123!`**. Os 8 pacientes de demonstração
+(`ELO-001` a `ELO-008`) usam a mesma senha; o `ELO-003` é o paciente que parou de registrar as doses.
 A API precisa estar rodando antes do app; se não estiver, o app avisa "Sem conexão com o servidor".
 
 Sem configuração, a API usa SQLite (arquivo `api/elo.db`). Para usar PostgreSQL, veja
@@ -137,6 +140,8 @@ Sem configuração, a API usa SQLite (arquivo `api/elo.db`). Para usar PostgreSQ
 
 <img src="docs/prints/09-painel-brasil.png" width="780">
 
+<img src="docs/prints/10-painel-uf.png" width="780">
+
 ## Vídeo de demonstração
 
 🎬 **[Assista à demonstração do protótipo](LINK_DO_VIDEO)**
@@ -148,7 +153,7 @@ Sem configuração, a API usa SQLite (arquivo `api/elo.db`). Para usar PostgreSQ
 | App do paciente | React 18 + Vite 5, PWA com `vite-plugin-pwa` |
 | API | Python + FastAPI + Uvicorn, validação com Pydantic |
 | Banco de dados | PostgreSQL (SQLite para testes locais), acessado com SQLAlchemy 2 |
-| Autenticação | JWT (PyJWT) |
+| Autenticação | JWT (PyJWT) para a sessão e Argon2id (`argon2-cffi`) para as senhas |
 | Painel epidemiológico | Streamlit + Plotly + pandas |
 | Dados | SINAN/TABNET (DATASUS), públicos e agregados |
 | Versionamento | Git + GitHub |

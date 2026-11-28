@@ -5,7 +5,7 @@ export default function ConfigLembrete() {
       <h1>Lembrete</h1>
       <p className="em-construcao">
         Em construção: aqui o paciente escolhe o horário e passa a receber o aviso
-        “Hora do seu cuidado 💜”, sem o nome do tratamento na notificação.
+        “Já marcou o de hoje?”, sem o nome do tratamento na notificação.
       </p>
     </section>
   )
