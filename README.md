@@ -16,6 +16,7 @@
   <a href="https://elo-hanseniase-api.onrender.com/docs"><img alt="Documentação da API" src="https://img.shields.io/badge/Documenta%C3%A7%C3%A3o_da_API-2B2733?style=for-the-badge"></a>
 </p>
 <p align="center"><sub>Acesso de demonstração: app <code>ELO-001</code> · painel da equipe <code>EQ-001</code> · senha <code>EloTeste123!</code> (o primeiro acesso pode levar até 1 minuto para acordar o servidor)</sub></p>
+<p align="center"><a href="LICENSE"><img alt="Licença: GPL v3" src="https://img.shields.io/badge/licen%C3%A7a-GPL%20v3-blue.svg"></a></p>
 
 ---
 
@@ -40,6 +41,8 @@
 7. [Cronograma](#7-cronograma)
 8. [Integrantes](#8-integrantes)
 9. [Estrutura do repositório](#9-estrutura-do-repositório)
+
+**[Licença](#licença)**
 
 ---
 
@@ -389,6 +392,8 @@ Detalhes e justificativas em [`identidade-visual/`](identidade-visual/README.md)
 ```
 elo-hanseniase/
 ├── README.md                 ← este arquivo
+├── LICENSE                   ← licença GPL-3.0
+├── render.yaml               ← publicação da versão online no Render
 ├── api/                      ← API em FastAPI: rotas, regras do tratamento, banco e dados fictícios
 ├── app/                      ← app do paciente (PWA em React + Vite)
 ├── painel/                   ← painéis em Streamlit: equipe da UBS (semáforo) e epidemiológico
@@ -404,6 +409,21 @@ elo-hanseniase/
 ├── scripts/tratar_dados.py   ← limpa os dados e gera os gráficos
 └── requirements.txt
 ```
+
+---
+
+## Licença
+
+Copyright (C) 2026 Christian Tomaz Batista, Fernando Diógenes Alves Santos, Lucas Felipe do Carmo,
+Renato Guedes da Fonseca, Rodrigo Lemos Poletti e Vinícius Santos Paes (equipe Elo).
+
+O Elo é software livre, distribuído sob a [GNU General Public License v3.0](LICENSE). Na prática,
+qualquer um pode usar, estudar, modificar e redistribuir o projeto, desde que mantenha o crédito da
+equipe; e quem distribuir uma versão modificada precisa abrir o código dela sob a mesma licença. O
+texto que vale juridicamente é o do arquivo [LICENSE](LICENSE).
+
+Os dados de [`dados/`](dados/README.md) são públicos, do SINAN/TABNET (Ministério da Saúde), e não
+fazem parte desta licença.
 
 ---
 
