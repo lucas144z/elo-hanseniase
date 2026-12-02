@@ -112,6 +112,7 @@ protótipo são **fictícios**, como previsto no Checkpoint 1 (LGPD).
 | Painel epidemiológico com dados do SINAN | ✅ Números de destaque, série nacional com a pandemia marcada, comparação pré/durante/pós-pandemia, casos por sexo, casos por UF com Mato Grosso em destaque, ranking e notas de limitação, seguindo as sugestões do [`Sugestoes.md`](Sugestoes.md) |
 | App instalável (PWA) e lembretes discretos | ✅ App instalável com ícone neutro (os elos, sem cruz) e aviso diário no horário escolhido, cancelado quando o paciente toca em "Tomei". O aviso com o app **fechado** ainda depende do navegador; o envio garantido por Web Push fica para a banca |
 | Painel da equipe da UBS com semáforo de adesão | ✅ Página "Equipe da UBS" no Streamlit: contagem por cor, cartões de busca ativa e tabela com todos os pacientes. A regra do semáforo fica na API ([`api/semaforo.py`](api/semaforo.py)) e cada equipe vê só a própria UBS |
+| Hospedagem gratuita para a banca acessar | ✅ Banco, API, app e painéis publicados no Render a partir do [`render.yaml`](render.yaml), com HTTPS: o app instala no celular pelo QR code (veja [Versão online](#versão-online)) |
 | Alertas de sintomas, contatos da casa | ⏳ Próximos passos |
 
 **Decisões tomadas durante o desenvolvimento**
@@ -362,7 +363,7 @@ Detalhes e justificativas em [`identidade-visual/`](identidade-visual/README.md)
 |---|---|---|
 | ✅ Checkpoint 1 — Ideação | 19/10 a 23/10 | Problema, dados, proposta, identidade visual e pitch (este README) |
 | ✅ Checkpoint 2 — Protótipo | 09/11 a 27/11 (prazo adiado) | App do paciente (calendário e registro de dose), API + banco em 3FN, painel epidemiológico com dados do SINAN |
-| Apresentação final — Banca | 07 e 08/12 | ✅ Lembretes e PWA instalável, ✅ painel da equipe com semáforo de adesão; versão online e demonstração ao vivo |
+| Apresentação final — Banca | 07 e 08/12 | ✅ Lembretes e PWA instalável, ✅ painel da equipe com semáforo de adesão, ✅ versão online; demonstração ao vivo |
 
 ## 8. Integrantes
 
