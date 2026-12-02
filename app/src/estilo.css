@@ -224,6 +224,11 @@ button:disabled {
   transform: scale(0.97);
 }
 
+/* enquanto registra, o texto "Registrando…" precisa caber no círculo */
+.botao-tomei:disabled {
+  font-size: 1.15rem;
+}
+
 .icone-ok {
   display: grid;
   place-items: center;
