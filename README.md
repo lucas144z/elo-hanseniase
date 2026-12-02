@@ -6,14 +6,14 @@
 
 <p align="center">
   <b>FMU Tech Inovação · 1ª Edição · 2026.2</b><br>
-  ODS 3 — Saúde e Bem-Estar · Checkpoint 2: Protótipo e Evolução do Projeto
+  ODS 3 — Saúde e Bem-Estar · Apresentação final (banca de 07 e 08/12/2026)
 </p>
 
 ---
 
 ## Sumário
 
-**Protótipo (Checkpoint 2)**
+**Solução (protótipo funcional)**
 - [O que o protótipo faz](#o-que-o-protótipo-faz)
 - [Evolução desde o Checkpoint 1](#evolução-desde-o-checkpoint-1)
 - [Como executar](#como-executar)
@@ -34,7 +34,7 @@
 
 ---
 
-# Protótipo (Checkpoint 2)
+# Solução (protótipo funcional)
 
 ## O que o protótipo faz
 
@@ -52,33 +52,47 @@ O protótipo executa o **fluxo principal do paciente**, de ponta a ponta e com d
    da doença. Se ele já tocou em "Tomei", o aviso do dia não aparece. O app pode ser instalado no
    celular, com o ícone dos elos.
 
-Em paralelo, o **painel epidemiológico** mostra os casos novos de hanseníase no Brasil e por UF
+Do outro lado, a **equipe da UBS** acompanha esses registros no **painel do semáforo**:
+
+6. **Entrada da equipe:** a enfermeira entra com o código da equipe e vê **só os pacientes da sua
+   UBS**.
+7. **Semáforo de adesão:** cada paciente aparece como 🔴 risco de abandono (7 dias ou mais sem
+   registrar), 🟡 atenção (2 a 6 dias sem registro, falta na dose da UBS ou menos de 80% das doses no
+   último mês) ou 🟢 em dia, sempre com o motivo.
+8. **Busca ativa:** os cartões mostram quem procurar primeiro, com a última dose, a adesão dos
+   últimos 30 dias e a próxima dose na UBS. É assim que uma falta é percebida em dias, e não semanas
+   depois na ficha de papel.
+
+E o **painel epidemiológico** mostra os casos novos de hanseníase no Brasil e por UF
 (SINAN/TABNET), com filtros de período e de UF em destaque.
 
 ```
 App do paciente (React)  ──pedidos HTTP──▶  API (FastAPI)  ──SQL──▶  Banco (PostgreSQL / SQLite)
                                               regras do tratamento
+Painel da equipe (Streamlit) ─pedidos HTTP─▶  e do semáforo
 
 Painel epidemiológico (Streamlit)  ──▶  dados públicos do SINAN/TABNET (dados/tratados)
 ```
 
-O app nunca acessa o banco diretamente: quem conhece as regras do tratamento é a API. Os pacientes do
+Nem o app nem o painel da equipe acessam o banco diretamente: quem conhece as regras do tratamento
+e do semáforo é a API. Os pacientes do
 protótipo são **fictícios**, como previsto no Checkpoint 1 (LGPD).
 
 ## Evolução desde o Checkpoint 1
 
-| Na proposta (Checkpoint 1) | No protótipo (Checkpoint 2) |
+| Na proposta (Checkpoint 1) | Na solução atual |
 |---|---|
 | Calendário montado a partir do esquema de 6 ou 12 meses | ✅ A API calcula o calendário seguindo a cartela da PQT-U: dose supervisionada a cada 28 dias e doses diárias entre elas (168 doses no esquema PB, 336 no MB) |
 | Registro da dose em um toque | ✅ Botão "Tomei" grava a dose no banco, com as regras de não duplicar e não registrar dia futuro |
-| API + banco relacional | ✅ FastAPI com 4 rotas documentadas no Swagger e banco em 3ª forma normal (`ubs`, `paciente`, `tratamento`, `dose`), com DER, dicionário de dados e justificativa das formas normais em [`docs/modelagem/`](docs/modelagem/README.md) |
+| API + banco relacional | ✅ FastAPI com 6 rotas documentadas no Swagger e banco em 3ª forma normal (`ubs`, `profissional`, `paciente`, `tratamento`, `dose`), com DER, dicionário de dados e justificativa das formas normais em [`docs/modelagem/`](docs/modelagem/README.md) |
 | PostgreSQL | ✅ Roda em PostgreSQL; quem só quer testar usa SQLite, sem instalar nada (o SQLAlchemy troca o banco por uma variável de ambiente) |
-| Acesso separado por usuário (JWT) | ✅ Login com código e senha; a senha fica guardada como hash Argon2id ([`docs/modelagem/seguranca-senhas.md`](docs/modelagem/seguranca-senhas.md)) e a sessão é um token JWT válido por 12 horas |
-| Pacientes fictícios | ✅ 3 UBS (MT, MA e PA, estados com mais casos) e 8 pacientes com perfis diferentes: em dia, irregular, começando, perto do fim e um em **possível abandono**, que vai alimentar o semáforo da UBS |
+| Acesso separado por usuário (JWT) | ✅ Login com código e senha para o paciente e para a equipe; a senha fica guardada como hash Argon2id ([`docs/modelagem/seguranca-senhas.md`](docs/modelagem/seguranca-senhas.md)) e a sessão é um token JWT válido por 12 horas, que guarda o papel de quem entrou: o token do paciente não abre o painel da equipe |
+| Pacientes fictícios | ✅ 3 UBS (MT, MA e PA, estados com mais casos), uma equipe por UBS e 8 pacientes com perfis diferentes: em dia, irregular, começando, perto do fim e um em **possível abandono**, que aparece em vermelho no semáforo |
 | Discrição: nada de nome da doença no celular | ✅ Nenhuma tela do app cita a doença; a marca é só "Elo". A mensagem do lembrete ficou mais discreta: de "Hora do seu cuidado 💜" para **"Já marcou o de hoje?"** |
 | Painel epidemiológico com dados do SINAN | ✅ Números de destaque, série nacional com a pandemia marcada, comparação pré/durante/pós-pandemia, casos por sexo, casos por UF com Mato Grosso em destaque, ranking e notas de limitação, seguindo as sugestões do [`Sugestoes.md`](Sugestoes.md) |
 | App instalável (PWA) e lembretes discretos | ✅ App instalável com ícone neutro (os elos, sem cruz) e aviso diário no horário escolhido, cancelado quando o paciente toca em "Tomei". O aviso com o app **fechado** ainda depende do navegador; o envio garantido por Web Push fica para a banca |
-| Painel da UBS com semáforo, alertas de sintomas, contatos, deploy online | ⏳ Apresentação final (07 e 08/12) |
+| Painel da equipe da UBS com semáforo de adesão | ✅ Página "Equipe da UBS" no Streamlit: contagem por cor, cartões de busca ativa e tabela com todos os pacientes. A regra do semáforo fica na API ([`api/semaforo.py`](api/semaforo.py)) e cada equipe vê só a própria UBS |
+| Alertas de sintomas, contatos da casa | ⏳ Próximos passos |
 
 **Decisões tomadas durante o desenvolvimento**
 
@@ -118,6 +132,9 @@ cd ..
 
 No app, entre com o código **`ELO-001`** e a senha **`EloTeste123!`**. Os 8 pacientes de demonstração
 (`ELO-001` a `ELO-008`) usam a mesma senha; o `ELO-003` é o paciente que parou de registrar as doses.
+
+No painel, a página **Equipe da UBS** (menu lateral) usa a API: entre com **`EQ-001`** e a mesma senha
+para ver o semáforo da UBS Jardim das Flores, onde estão o `ELO-001` e o `ELO-003`.
 A API precisa estar rodando antes do app; se não estiver, o app avisa "Sem conexão com o servidor".
 
 Sem configuração, a API usa SQLite (arquivo `api/elo.db`). Para usar PostgreSQL, veja
@@ -140,6 +157,10 @@ Sem configuração, a API usa SQLite (arquivo `api/elo.db`). Para usar PostgreSQ
 
 <img src="docs/prints/08-api.png" width="780">
 
+**Painel da equipe da UBS: semáforo de adesão**
+
+<img src="docs/prints/11-equipe-semaforo.png" width="780">
+
 **Painel epidemiológico**
 
 <img src="docs/prints/09-painel-brasil.png" width="780">
@@ -159,12 +180,12 @@ Sem configuração, a API usa SQLite (arquivo `api/elo.db`). Para usar PostgreSQ
 | API | Python + FastAPI + Uvicorn, validação com Pydantic |
 | Banco de dados | PostgreSQL (SQLite para testes locais), acessado com SQLAlchemy 2 |
 | Autenticação | JWT (PyJWT) para a sessão e Argon2id (`argon2-cffi`) para as senhas |
-| Painel epidemiológico | Streamlit + Plotly + pandas |
+| Painéis (equipe da UBS e epidemiológico) | Streamlit + Plotly + pandas; o da equipe consome a API com `requests` |
 | Dados | SINAN/TABNET (DATASUS), públicos e agregados |
 | Versionamento | Git + GitHub |
 
 Do que foi planejado no Checkpoint 1, ainda não entraram: Web Push (aviso garantido com o app fechado),
-Alembic (migrações), PySUS (microdados do SINAN) e Docker Compose. Eles fazem parte da etapa da banca.
+Alembic (migrações), PySUS (microdados do SINAN) e Docker Compose. Eles ficam como próximos passos.
 
 ---
 
@@ -212,7 +233,7 @@ usa para medir a qualidade do controle da hanseníase.
 
 ![Casos novos de hanseníase no Brasil](docs/graficos/casos_brasil.png)
 
-- Entre 2011 e 2025 foram cerca de **499 mil casos novos** no Brasil, **56,6% em homens**.
+- Entre 2011 e 2025 foram cerca de **499 mil casos novos** no Brasil, **56,7% em homens**.
 - Em 2020 os diagnósticos caíram **35%** em relação a 2019. Isso não significa menos doença: na
   pandemia as unidades atenderam menos e os casos deixaram de ser descobertos. Esses pacientes estão
   chegando agora, muitas vezes já com sequelas.
@@ -318,7 +339,7 @@ Detalhes e justificativas em [`identidade-visual/`](identidade-visual/README.md)
 |---|---|---|
 | ✅ Checkpoint 1 — Ideação | 19/10 a 23/10 | Problema, dados, proposta, identidade visual e pitch (este README) |
 | ✅ Checkpoint 2 — Protótipo | 09/11 a 27/11 (prazo adiado) | App do paciente (calendário e registro de dose), API + banco em 3FN, painel epidemiológico com dados do SINAN |
-| Apresentação final — Banca | 07 e 08/12 | Lembretes e PWA instalável, painel da equipe com semáforo de adesão, alertas de sintomas, deploy online e demonstração |
+| Apresentação final — Banca | 07 e 08/12 | ✅ Lembretes e PWA instalável, ✅ painel da equipe com semáforo de adesão; versão online e demonstração ao vivo |
 
 ## 8. Integrantes
 
@@ -338,7 +359,7 @@ elo-hanseniase/
 ├── README.md                 ← este arquivo
 ├── api/                      ← API em FastAPI: rotas, regras do tratamento, banco e dados fictícios
 ├── app/                      ← app do paciente (PWA em React + Vite)
-├── painel/                   ← painel epidemiológico (Streamlit)
+├── painel/                   ← painéis em Streamlit: equipe da UBS (semáforo) e epidemiológico
 ├── dados/
 │   ├── README.md             ← fontes e notas sobre os dados
 │   ├── brutos/               ← extrações originais do TABNET

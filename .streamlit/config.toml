@@ -5,3 +5,7 @@ primaryColor = "#5B2A86"
 backgroundColor = "#F6F3FA"
 secondaryBackgroundColor = "#FFFFFF"
 textColor = "#2B2733"
+
+# Sem o botão "Deploy" e o menu de desenvolvedor (painel aberto para a banca)
+[client]
+toolbarMode = "viewer"

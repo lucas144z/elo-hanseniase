@@ -12,5 +12,6 @@
 | `08-api.png` | http://localhost:8000/docs | ✅ |
 | `09-painel-brasil.png` | painel epidemiológico, visão Brasil | ✅ |
 | `10-painel-uf.png` | painel, por UF | ✅ |
+| `11-equipe-semaforo.png` | painel da equipe da UBS: semáforo de adesão (`EQ-001`) | ✅ |
 
 Telas do app: abrir no Chrome, F12 e Ctrl+Shift+M para ver como celular.

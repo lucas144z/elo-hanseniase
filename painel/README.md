@@ -1,7 +1,11 @@
-# Painel epidemiológico
+# Painéis (Streamlit)
 
-Streamlit + Plotly, com os dados do SINAN/TABNET de [`dados/tratados/`](../dados/tratados/).
-Responsável: Christian.
+O `app.py` só monta o menu com as duas páginas:
+
+| Página | Arquivo | Dados |
+|---|---|---|
+| Hanseníase no Brasil (painel epidemiológico) | `epidemiologico.py` | SINAN/TABNET de [`dados/tratados/`](../dados/tratados/). Responsável: Christian |
+| Equipe da UBS (semáforo de adesão) | `equipe.py` | API do Elo (`/equipe/login` e `/equipe/pacientes`) |
 
 ## Como rodar
 
@@ -12,9 +16,27 @@ pip install -r requirements.txt
 streamlit run painel/app.py
 ```
 
-Abre em **http://localhost:8501**.
+Abre em **http://localhost:8501**. A página **Equipe da UBS** precisa da API rodando
+(`python -m uvicorn api.main:app`); entre com o código **`EQ-001`** e a senha **`EloTeste123!`**.
+Se a API estiver em outro endereço, defina a variável `ELO_API_URL`.
 
-## O que o painel mostra
+## Equipe da UBS
+
+A enfermeira entra com o código da equipe e vê só os pacientes da própria UBS, do mais urgente
+ao em dia:
+
+- 🔴 **Risco de abandono:** 7 dias seguidos ou mais sem registrar a dose;
+- 🟡 **Atenção:** 2 a 6 dias sem registro, sem registro da última dose na UBS ou menos de 80% das
+  doses registradas nos últimos 30 dias;
+- 🟢 **Em dia** e ⚪ **Concluído**.
+
+A página mostra a contagem de cada cor, os cartões de **busca ativa** (motivo, última dose, adesão
+e próxima dose na UBS) e a tabela com todos os pacientes. A regra fica na API
+([`api/semaforo.py`](../api/semaforo.py)), não no painel.
+
+## Painel epidemiológico
+
+### O que o painel mostra
 
 - **Números de destaque:** total de casos novos no período, casos no último ano (com variação), média anual e % em homens.
 - **Série nacional (2011–2025):** barras com os anos da pandemia (2020–2021) em âmbar e a queda de 2020 anotada.
