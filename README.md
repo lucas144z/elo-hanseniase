@@ -324,7 +324,7 @@ Detalhes e justificativas em [`identidade-visual/`](identidade-visual/README.md)
 
 | Nome | Curso | RA | GitHub |
 |---|---|---|---|
-| Lucas Carmo | Ciência de Dados | 2026106782 | [@lucas144z](https://github.com/lucas144z) |
+| Lucas Felipe do Carmo | Ciência de Dados | 2026106782 | [@lucas144z](https://github.com/lucas144z) |
 | Renato Guedes da Fonseca | Ciência de Dados | 2026105211 | [@Renatoguds](https://github.com/Renatoguds) |
 | Fernando Diógenes Alves Santos | Ciência de Dados | 2025207116 | [@fdiogenesalvesfdas-ship-it](https://github.com/fdiogenesalvesfdas-ship-it) |
 | Rodrigo Lemos Poletti | Ciência de Dados | 2026101309 | [@salameco](https://github.com/salameco) |
