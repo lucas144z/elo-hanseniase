@@ -148,7 +148,7 @@ Sem configuração, a API usa SQLite (arquivo `api/elo.db`). Para usar PostgreSQ
 
 ## Vídeo de demonstração
 
-🎬 **[Assista à demonstração do protótipo](LINK_DO_VIDEO)**
+🎬 **[Assista à demonstração do protótipo](https://youtu.be/L7UNtKF-gzE)**
 
 ## Tecnologias utilizadas
 
