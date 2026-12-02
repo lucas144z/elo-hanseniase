@@ -1,0 +1,69 @@
+# Versão online do Elo no Render (plano gratuito).
+# Para publicar: render.com → New → Blueprint → escolher este repositório → Apply.
+#
+# - A API recria os dados fictícios toda vez que inicia (python -m api.seed), então a
+#   demonstração sempre começa com um tratamento em andamento e as datas relativas a hoje.
+# - No plano gratuito, cada serviço dorme depois de 15 minutos sem uso e leva cerca de
+#   1 minuto para acordar. Abra o app e o painel alguns minutos antes de apresentar.
+# - O banco gratuito do Render expira 30 dias depois de criado.
+
+databases:
+  - name: elo-db
+    plan: free
+    databaseName: elo
+    user: elo
+
+services:
+  # API (FastAPI)
+  - type: web
+    name: elo-hanseniase-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m api.seed && uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: TZ
+        value: America/Sao_Paulo
+      - key: DATABASE_URL
+        fromDatabase:
+          name: elo-db
+          property: connectionString
+      - key: ELO_SEGREDO
+        generateValue: true
+      - key: ELO_ORIGENS_REGEX
+        value: 'https://elo-hanseniase-app(-[a-z0-9]+)?\.onrender\.com'
+
+  # App do paciente (React + Vite, PWA)
+  - type: web
+    name: elo-hanseniase-app
+    runtime: static
+    rootDir: app
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_API_URL
+        value: https://elo-hanseniase-api.onrender.com
+    headers:
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache
+
+  # Painéis (Streamlit): equipe da UBS e epidemiológico
+  - type: web
+    name: elo-hanseniase-painel
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run painel/app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true --browser.gatherUsageStats false
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: TZ
+        value: America/Sao_Paulo
+      - key: ELO_API_URL
+        value: https://elo-hanseniase-api.onrender.com

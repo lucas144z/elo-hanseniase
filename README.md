@@ -137,6 +137,9 @@ No painel, a página **Equipe da UBS** (menu lateral) usa a API: entre com **`EQ
 para ver o semáforo da UBS Jardim das Flores, onde estão o `ELO-001` e o `ELO-003`.
 A API precisa estar rodando antes do app; se não estiver, o app avisa "Sem conexão com o servidor".
 
+**Versão online:** o arquivo [`render.yaml`](render.yaml) publica banco, API, app e painel no
+Render (plano gratuito) de uma vez: render.com → New → Blueprint → este repositório.
+
 Sem configuração, a API usa SQLite (arquivo `api/elo.db`). Para usar PostgreSQL, veja
 [`api/README.md`](api/README.md). Detalhes de cada parte: [`api/`](api/README.md),
 [`app/`](app/README.md) e [`painel/`](painel/README.md).
