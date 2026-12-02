@@ -14,6 +14,7 @@
 ## Sumário
 
 **Solução (protótipo funcional)**
+- [Versão online](#versão-online)
 - [O que o protótipo faz](#o-que-o-protótipo-faz)
 - [Evolução desde o Checkpoint 1](#evolução-desde-o-checkpoint-1)
 - [Como executar](#como-executar)
@@ -35,6 +36,25 @@
 ---
 
 # Solução (protótipo funcional)
+
+## Versão online
+
+| | Endereço | Acesso de demonstração |
+|---|---|---|
+| 📱 **App do paciente** (instalável no celular) | https://elo-hanseniase-app.onrender.com | `ELO-001` · senha `EloTeste123!` |
+| 🩺 **Painel da equipe da UBS** (semáforo) | https://elo-hanseniase-painel.onrender.com/equipe | `EQ-001` · senha `EloTeste123!` |
+| 📊 **Painel epidemiológico** | https://elo-hanseniase-painel.onrender.com | aberto |
+| ⚙️ **API** (documentação Swagger) | https://elo-hanseniase-api.onrender.com/docs | |
+
+<p>
+  <img src="docs/qr-app.png" width="150" alt="QR code do app do paciente">
+  <img src="docs/qr-painel-equipe.png" width="150" alt="QR code do painel da equipe">
+</p>
+
+*QR codes: app do paciente e painel da equipe.* Hospedado no plano gratuito do Render
+([`render.yaml`](render.yaml)): cada parte dorme depois de 15 minutos sem uso e leva cerca de
+1 minuto para acordar no primeiro acesso. Os dados de demonstração são recriados sempre que a API
+reinicia, com as datas relativas ao dia de hoje.
 
 ## O que o protótipo faz
 
