@@ -9,6 +9,14 @@
   ODS 3 — Saúde e Bem-Estar · Apresentação final (banca de 07 e 08/12/2026)
 </p>
 
+<p align="center">
+  <a href="https://elo-hanseniase-app.onrender.com"><img alt="Abrir o app do paciente" src="https://img.shields.io/badge/Abrir_o_app_do_paciente-5B2A86?style=for-the-badge"></a>
+  <a href="https://elo-hanseniase-painel.onrender.com/equipe"><img alt="Abrir o painel da equipe" src="https://img.shields.io/badge/Abrir_o_painel_da_equipe-2E9E7A?style=for-the-badge"></a>
+  <a href="https://elo-hanseniase-painel.onrender.com"><img alt="Abrir o painel epidemiológico" src="https://img.shields.io/badge/Abrir_o_painel_epidemiol%C3%B3gico-B9A3D6?style=for-the-badge"></a>
+  <a href="https://elo-hanseniase-api.onrender.com/docs"><img alt="Documentação da API" src="https://img.shields.io/badge/Documenta%C3%A7%C3%A3o_da_API-2B2733?style=for-the-badge"></a>
+</p>
+<p align="center"><sub>Acesso de demonstração: app <code>ELO-001</code> · painel da equipe <code>EQ-001</code> · senha <code>EloTeste123!</code> (o primeiro acesso pode levar até 1 minuto para acordar o servidor)</sub></p>
+
 ---
 
 ## Sumário
