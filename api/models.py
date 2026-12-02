@@ -1,6 +1,7 @@
 """Tabelas do banco do Elo, em 3ª forma normal.
 
     ubs 1──N paciente 1──N tratamento 1──N dose
+    ubs 1──N profissional
 
 Nada que possa ser calculado fica guardado: o tipo de cada dose (diária ou
 supervisionada), a data de fim e o total de doses saem do esquema + data de
@@ -23,6 +24,21 @@ class UBS(Base):
     uf: Mapped[str] = mapped_column(String(2))
 
     pacientes: Mapped[list["Paciente"]] = relationship(back_populates="ubs")
+    profissionais: Mapped[list["Profissional"]] = relationship(back_populates="ubs")
+
+
+class Profissional(Base):
+    """Integrante da equipe da UBS: entra no painel e vê só os pacientes da sua unidade."""
+
+    __tablename__ = "profissional"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    codigo: Mapped[str] = mapped_column(String(20), unique=True)  # usado no login, ex.: EQ-001
+    senha_hash: Mapped[str] = mapped_column(String(255))  # hash Argon2id; nunca senha pura
+    nome: Mapped[str] = mapped_column(String(120))
+    ubs_id: Mapped[int] = mapped_column(ForeignKey("ubs.id"))
+
+    ubs: Mapped[UBS] = relationship(back_populates="profissionais")
 
 
 class Paciente(Base):

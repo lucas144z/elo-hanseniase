@@ -13,11 +13,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import calendario as cal
-from .auth import criar_token, paciente_logado
+from .auth import criar_token, paciente_logado, profissional_logado
 from .database import Base, engine, get_db
-from .models import Dose, Paciente, Tratamento
+from .models import Dose, Paciente, Profissional, Tratamento
+from .semaforo import ORDEM, classificar
 from .senhas import criar_hash, hash_desatualizado, verificar_senha
-from .schemas import DiaCalendario, DoseEntrada, DoseSaida, LoginEntrada, Token, TratamentoSaida
+from .schemas import (DiaCalendario, DoseEntrada, DoseSaida, LoginEntrada, PacienteSemaforo,
+                      PainelEquipe, Token, TratamentoSaida)
 
 
 @asynccontextmanager
@@ -33,9 +35,12 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Endereços do app (Vite) que podem chamar a API
+# Endereços do app (Vite) que podem chamar a API. ELO_ORIGENS_REGEX libera os endereços da
+# versão publicada (ex.: https://elo-hanseniase-app.onrender.com).
 ORIGENS = os.getenv("ELO_ORIGENS", "http://localhost:5173,http://localhost:4173").split(",")
-app.add_middleware(CORSMiddleware, allow_origins=ORIGENS, allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=ORIGENS,
+                   allow_origin_regex=os.getenv("ELO_ORIGENS_REGEX"),
+                   allow_methods=["*"], allow_headers=["*"])
 
 
 def tratamento_atual(paciente: Paciente) -> Tratamento:
@@ -136,3 +141,43 @@ def registrar_dose(
     db.commit()
     db.refresh(dose)
     return dose
+
+
+# ----------------------------------------------------------------------------- equipe da UBS
+@app.post("/equipe/login", response_model=Token, tags=["equipe da UBS"])
+def login_equipe(entrada: LoginEntrada, db: Session = Depends(get_db)):
+    codigo = entrada.codigo.strip().upper()
+    profissional = db.scalar(select(Profissional).where(Profissional.codigo == codigo))
+    if profissional is None or not verificar_senha(entrada.senha, profissional.senha_hash):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Código ou senha inválidos.")
+    if hash_desatualizado(profissional.senha_hash):
+        profissional.senha_hash = criar_hash(entrada.senha)
+        db.commit()
+    return Token(access_token=criar_token(profissional.id, papel="equipe"), nome=profissional.nome)
+
+
+@app.get("/equipe/pacientes", response_model=PainelEquipe, tags=["equipe da UBS"])
+def pacientes_da_ubs(profissional: Profissional = Depends(profissional_logado)):
+    """Semáforo de adesão dos pacientes da UBS do profissional, do mais urgente ao em dia."""
+    ref = cal.hoje()
+    linhas = []
+    for paciente in profissional.ubs.pacientes:
+        if not paciente.tratamentos:
+            continue
+        t = tratamento_atual(paciente)
+        tomadas = {d.data for d in t.doses}
+        total = cal.total_de_doses(t.esquema)
+        linhas.append(PacienteSemaforo(
+            codigo=paciente.codigo,
+            nome=paciente.nome,
+            esquema=t.esquema,
+            dia_atual=min(max((ref - t.data_inicio).days + 1, 0), total),
+            doses_total=total,
+            tomou_hoje=ref in tomadas,
+            proxima_supervisionada=cal.proxima_supervisionada(t.esquema, t.data_inicio, ref),
+            **classificar(t.esquema, t.data_inicio, tomadas, ref),
+        ))
+    linhas.sort(key=lambda p: (ORDEM[p.semaforo], -p.dias_sem_registro, p.codigo))
+    ubs = profissional.ubs
+    return PainelEquipe(ubs=ubs.nome, municipio=ubs.municipio, uf=ubs.uf,
+                        profissional=profissional.nome, pacientes=linhas)

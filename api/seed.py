@@ -14,7 +14,7 @@ from datetime import datetime, time, timedelta
 
 from .calendario import data_fim, hoje
 from .database import Base, SessionLocal, engine
-from .models import UBS, Dose, Paciente, Tratamento
+from .models import UBS, Dose, Paciente, Profissional, Tratamento
 from .senhas import criar_hash
 
 
@@ -48,16 +48,26 @@ def main() -> None:
         # código, nome fictício, esquema, dias desde início, adesão, UBS, dias sem dose
         ("ELO-001", "Maria Aparecida", "MB", 75, 0.92, 0, None),
         ("ELO-002", "João Batista", "PB", 20, 0.60, 0, None),
-        ("ELO-003", "Ana Luiza Ferreira", "MB", 90, 0.98, 1, 15),  # possível abandono
+        ("ELO-003", "Ana Luiza Ferreira", "MB", 90, 0.98, 0, 15),  # possível abandono
         ("ELO-004", "Paulo Henrique Lima", "PB", 1, 1.00, 2, None),  # começou ontem
-        ("ELO-005", "Sônia Martins Costa", "PB", 170, 0.96, 0, None),  # perto do fim
+        ("ELO-005", "Sônia Martins Costa", "PB", 160, 0.96, 0, None),  # perto do fim (PB = 168 dias)
         ("ELO-006", "Carlos Eduardo Nunes", "MB", 120, 0.55, 1, None),  # irregular
         ("ELO-007", "Joana Ribeiro Alves", "PB", 45, 0.99, 2, None),  # em dia
         ("ELO-008", "Marcos Vinícius Rocha", "MB", 10, 0.80, 0, None),
     ]
 
+    profissionais = [
+        # código, nome fictício, UBS
+        ("EQ-001", "Enf. Carla Souza", 0),
+        ("EQ-002", "Enf. Ricardo Alves", 1),
+        ("EQ-003", "Enf. Patrícia Gomes", 2),
+    ]
+
     with SessionLocal() as db:
         db.add_all(unidades)
+        for codigo, nome, unidade in profissionais:
+            db.add(Profissional(codigo=codigo, senha_hash=criar_hash("EloTeste123!"),
+                                nome=nome, ubs=unidades[unidade]))
         for codigo, nome, esquema, dias_atras, chance, unidade, parar_ha_dias in pacientes:
             paciente = Paciente(
                 codigo=codigo, senha_hash=criar_hash("EloTeste123!"),
@@ -70,7 +80,8 @@ def main() -> None:
             db.add(paciente)
         db.commit()
 
-    print(f"Banco recriado com {len(unidades)} UBS e {len(pacientes)} pacientes fictícios.")
+    print(f"Banco recriado com {len(unidades)} UBS, {len(profissionais)} profissionais e "
+          f"{len(pacientes)} pacientes fictícios.")
     print("Senha de demonstração para todos: EloTeste123!")
 
 

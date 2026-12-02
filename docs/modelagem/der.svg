@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="570" viewBox="0 0 1120 570" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="700" viewBox="0 0 1120 700" role="img" aria-labelledby="title desc">
   <title id="title">Diagrama entidade-relacionamento do banco do Elo</title>
-  <desc id="desc">UBS se relaciona um para muitos com paciente, paciente com tratamento e tratamento com dose.</desc>
+  <desc id="desc">UBS se relaciona um para muitos com paciente e com profissional; paciente com tratamento e tratamento com dose.</desc>
   <defs>
     <style>
       .bg{fill:#f6f3fa}.box{fill:#fff;stroke:#5b2a86;stroke-width:2;rx:12}.head{fill:#5b2a86}
@@ -10,7 +10,7 @@
     </style>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2e9e7a"/></marker>
   </defs>
-  <rect class="bg" width="1120" height="570"/>
+  <rect class="bg" width="1120" height="700"/>
   <text class="title" x="40" y="48">Banco Elo · modelo relacional em 3FN</text>
   <path class="rel" marker-end="url(#arrow)" d="M265 250 C300 250 315 250 350 250"/>
   <path class="rel" marker-end="url(#arrow)" d="M530 250 C565 250 580 250 615 250"/>
@@ -35,6 +35,15 @@
     <text class="key" x="16" y="76">PK</text><text class="field" x="52" y="76">id INTEGER</text>
     <text class="key" x="16" y="108">FK</text><text class="field" x="52" y="108">tratamento_id</text>
     <text class="field" x="16" y="140">data DATE</text><text class="field" x="16" y="172">registrada_em DATETIME</text></g>
-  <text class="label" x="40" y="445">Restrição: dose tem unicidade por (tratamento_id, data).</text>
-  <text class="label" x="40" y="475">A senha nunca é persistida em texto puro; senha_hash contém o hash Argon2id codificado.</text>
+  <path class="rel" marker-end="url(#arrow)" d="M152 355 C152 380 152 395 152 425"/>
+  <text class="label" x="166" y="396">1 : N</text>
+
+  <g transform="translate(40 425)"><rect class="box" width="245" height="237"/><path class="head" d="M12 0h221a12 12 0 0 1 12 12v34H0V12A12 12 0 0 1 12 0z"/><text class="ht" x="16" y="30">profissional</text>
+    <text class="key" x="16" y="76">PK</text><text class="field" x="52" y="76">id INTEGER</text>
+    <text class="field" x="16" y="108">codigo VARCHAR(20) UNIQUE</text><text class="field" x="16" y="140">senha_hash VARCHAR(255)</text>
+    <text class="field" x="16" y="172">nome VARCHAR(120)</text><text class="key" x="16" y="204">FK</text><text class="field" x="52" y="204">ubs_id → ubs.id</text></g>
+
+  <text class="label" x="350" y="470">Restrição: dose tem unicidade por (tratamento_id, data).</text>
+  <text class="label" x="350" y="500">A senha nunca é persistida em texto puro; senha_hash contém o hash Argon2id codificado.</text>
+  <text class="label" x="350" y="530">profissional = equipe da UBS: no painel do semáforo, vê só os pacientes da própria unidade.</text>
 </svg>

@@ -14,6 +14,8 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 PASTA_API = Path(__file__).resolve().parent
 load_dotenv(PASTA_API / ".env")  # se o arquivo não existir, segue com SQLite
 DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{(PASTA_API / 'elo.db').as_posix()}")
+if DATABASE_URL.startswith("postgres://"):  # alguns provedores entregam neste formato
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
 # check_same_thread é uma opção só do SQLite
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}

@@ -46,3 +46,26 @@ class DoseSaida(BaseModel):
 
     data: date
     registrada_em: datetime
+
+
+class PacienteSemaforo(BaseModel):
+    codigo: str
+    nome: str
+    esquema: Literal["PB", "MB"]
+    dia_atual: int
+    doses_total: int
+    tomou_hoje: bool
+    ultima_dose: date | None
+    dias_sem_registro: int
+    adesao_30d: float | None  # fração das doses registradas nos últimos 30 dias
+    proxima_supervisionada: date | None
+    semaforo: Literal["vermelho", "amarelo", "verde", "concluido"]
+    motivo: str
+
+
+class PainelEquipe(BaseModel):
+    ubs: str
+    municipio: str
+    uf: str
+    profissional: str
+    pacientes: list[PacienteSemaforo]
