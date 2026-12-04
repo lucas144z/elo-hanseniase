@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from .database import get_db
 from .models import Paciente, Profissional
 
-SEGREDO = os.getenv("ELO_SEGREDO", "segredo-so-para-desenvolvimento")
+SEGREDO = os.getenv("ELO_SEGREDO", "segredo-so-para-desenvolvimento-local")
 ALGORITMO = "HS256"
 VALIDADE = timedelta(hours=12)
 

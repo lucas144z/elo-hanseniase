@@ -1,0 +1,36 @@
+# Roda os testes da API e confere se o app compila, a cada push e pull request.
+name: Testes
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  api:
+    name: API e regras (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"  # a mesma versão da versão online (render.yaml)
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest -v
+
+  app:
+    name: App do paciente (build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run build

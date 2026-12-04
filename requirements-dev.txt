@@ -1,0 +1,4 @@
+# Dependências para rodar os testes (python -m pytest)
+-r requirements.txt
+pytest>=8.0
+httpx2>=2.0  # usado pelo TestClient do FastAPI (o Starlette trocou o httpx por ele)
