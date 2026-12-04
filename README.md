@@ -16,7 +16,18 @@
   <a href="https://elo-hanseniase-api.onrender.com/docs"><img alt="Documentação da API" src="https://img.shields.io/badge/Documenta%C3%A7%C3%A3o_da_API-2B2733?style=for-the-badge"></a>
 </p>
 <p align="center"><sub>Acesso de demonstração: app <code>ELO-001</code> · painel da equipe <code>EQ-001</code> · senha <code>EloTeste123!</code> (o primeiro acesso pode levar até 1 minuto para acordar o servidor)</sub></p>
-<p align="center"><a href="LICENSE"><img alt="Licença: GPL v3" src="https://img.shields.io/badge/licen%C3%A7a-GPL%20v3-blue.svg"></a></p>
+<p align="center"><a href="https://github.com/lucas144z/elo-hanseniase/actions/workflows/testes.yml"><img alt="Testes" src="https://github.com/lucas144z/elo-hanseniase/actions/workflows/testes.yml/badge.svg"></a> <a href="LICENSE"><img alt="Licença: GPL v3" src="https://img.shields.io/badge/licen%C3%A7a-GPL%20v3-blue.svg"></a></p>
+
+---
+
+## Apresentação final
+
+| | |
+|---|---|
+| **Slides** | [PDF](apresentacao/elo-apresentacao-final.pdf) · [PowerPoint](apresentacao/elo-apresentacao-final.pptx) |
+| **Vídeo de demonstração** (2min43s) | https://youtu.be/IXeLBYDCylg |
+| **Versão online** | [app do paciente](https://elo-hanseniase-app.onrender.com) · [painel da equipe](https://elo-hanseniase-painel.onrender.com/equipe) · [painel epidemiológico](https://elo-hanseniase-painel.onrender.com) |
+| **Os números do problema** | [O abandono nos dados do SINAN](#o-abandono-nos-dados-do-sinan) |
 
 ---
 
@@ -25,6 +36,7 @@
 **Solução (protótipo funcional)**
 - [Versão online](#versão-online)
 - [O que o protótipo faz](#o-que-o-protótipo-faz)
+- [O abandono nos dados do SINAN](#o-abandono-nos-dados-do-sinan)
 - [Evolução desde o Checkpoint 1](#evolução-desde-o-checkpoint-1)
 - [Como executar](#como-executar)
 - [Prints do protótipo](#prints-do-protótipo)
@@ -88,11 +100,14 @@ Do outro lado, a **equipe da UBS** acompanha esses registros no **painel do sem�
 6. **Entrada da equipe:** a enfermeira entra com o código da equipe e vê **só os pacientes da sua
    UBS**.
 7. **Semáforo de adesão:** cada paciente aparece como 🔴 risco de abandono (7 dias ou mais sem
-   registrar), 🟡 atenção (2 a 6 dias sem registro, falta na dose da UBS ou menos de 80% das doses no
-   último mês) ou 🟢 em dia, sempre com o motivo.
+   registrar), 🟡 atenção (voltou a registrar hoje depois de dias sem registro, 2 a 6 dias sem
+   registro, falta na dose da UBS ou menos de 80% das doses no último mês) ou 🟢 em dia, sempre com
+   o motivo.
 8. **Busca ativa:** os cartões mostram quem procurar primeiro, com a última dose, a adesão dos
    últimos 30 dias e a próxima dose na UBS. É assim que uma falta é percebida em dias, e não semanas
    depois na ficha de papel.
+9. **Ao vivo:** o painel se atualiza sozinho a cada 5 segundos. Quando um paciente toca em "Tomei",
+   aparece um aviso na tela da equipe e o semáforo muda na hora, sem recarregar a página.
 
 E o **painel epidemiológico** mostra os casos novos de hanseníase no Brasil e por UF
 (SINAN/TABNET), com filtros de período e de UF em destaque.
@@ -109,6 +124,46 @@ Nem o app nem o painel da equipe acessam o banco diretamente: quem conhece as re
 e do semáforo é a API. Os pacientes do
 protótipo são **fictícios**, como previsto no Checkpoint 1 (LGPD).
 
+## O abandono nos dados do SINAN
+
+Para medir o problema que o Elo ataca, analisamos os **microdados do SINAN** (DATASUS): 254 mil
+casos novos de hanseníase diagnosticados de 2014 a 2023, um registro por caso, sem identificação.
+Script: [`scripts/sinan_abandono.py`](scripts/sinan_abandono.py); tabelas em
+[`dados/tratados/`](dados/README.md#microdados-do-sinan-abandono-do-tratamento).
+
+<img src="docs/graficos/abandono_coortes.png" width="780" alt="Abandono do tratamento nas coortes, Brasil e Mato Grosso, 2016 a 2024">
+
+- **Em Mato Grosso, 10,1% dos casos novos abandonaram o tratamento** (coorte avaliada em 2024),
+  contra 7,2% no Brasil. Nos tratamentos feitos durante a pandemia, o abandono chegou a 11,6% em MT e
+  a 8,8% no Brasil.
+- A cura ficou em **76% no Brasil e 70% em Mato Grosso**, abaixo dos 90% que o Ministério da Saúde
+  considera bom.
+
+<img src="docs/graficos/abandono_tempo.png" width="780" alt="Linha do tempo: o paciente some no 4º mês e o abandono só é registrado 6 meses depois">
+
+- Quem abandona para de ir à unidade, em mediana, **4 meses** depois de começar o tratamento, tendo
+  tomado 3 das 6 doses supervisionadas (PB) ou 5 das 12 (MB).
+- O abandono só é registrado no sistema, em mediana, **6 meses depois** do último comparecimento. É
+  esse intervalo que o semáforo do Elo encurta: o paciente fica amarelo com 2 dias sem registro e
+  vermelho com 7.
+
+<img src="docs/graficos/abandono_perfil.png" width="780" alt="Razões de chances de abandono por idade, modo de detecção, região, raça/cor, classificação, escolaridade e incapacidade">
+
+- Na regressão logística (abandono × cura, 194 mil casos novos de 2014 a 2022), **jovens de 15 a 29
+  anos têm 2,1 vezes a chance de abandonar** de quem tem 45 a 59. Também abandonam mais: quem foi
+  encontrado por exame de contatos (1,7 vez, provavelmente porque ainda não sente quase nada), quem
+  mora no Centro-Oeste (1,4 vez em relação ao Sudeste), quem tem a forma MB, de tratamento mais longo
+  (1,3 vez), e quem não tem escolaridade (1,3 vez). Sexo não fez diferença depois do ajuste.
+- Isso orienta o produto: o paciente que o Elo acompanha (adulto em idade produtiva, com 6 a 12
+  meses de tratamento pela frente) é justamente o que mais abandona.
+
+**Como calculamos:** coortes do Ministério da Saúde (no ano de avaliação X entram os casos
+paucibacilares diagnosticados em X-1 e os multibacilares em X-2), só casos novos de residentes, sem
+os casos de erro de diagnóstico. **Limitações:** quem foi transferido entra como "transferência",
+porque o desfecho na unidade de destino fica em outro registro, sem identificador para juntar os
+dois; por isso nossos números podem diferir um pouco do indicador oficial. A regressão mostra
+associação, não causa.
+
 ## Evolução desde o Checkpoint 1
 
 | Na proposta (Checkpoint 1) | Na solução atual |
@@ -122,8 +177,9 @@ protótipo são **fictícios**, como previsto no Checkpoint 1 (LGPD).
 | Discrição: nada de nome da doença no celular | ✅ Nenhuma tela do app cita a doença; a marca é só "Elo". A mensagem do lembrete ficou mais discreta: de "Hora do seu cuidado 💜" para **"Já marcou o de hoje?"** |
 | Painel epidemiológico com dados do SINAN | ✅ Números de destaque, série nacional com a pandemia marcada, comparação pré/durante/pós-pandemia, casos por sexo, casos por UF com Mato Grosso em destaque, ranking e notas de limitação, seguindo as sugestões do [`Sugestoes.md`](Sugestoes.md) |
 | App instalável (PWA) e lembretes discretos | ✅ App instalável com ícone neutro (os elos, sem cruz) e aviso diário no horário escolhido, cancelado quando o paciente toca em "Tomei". O aviso com o app **fechado** ainda depende do navegador; o envio garantido por Web Push fica para a banca |
-| Painel da equipe da UBS com semáforo de adesão | ✅ Página "Equipe da UBS" no Streamlit: contagem por cor, cartões de busca ativa e tabela com todos os pacientes. A regra do semáforo fica na API ([`api/semaforo.py`](api/semaforo.py)) e cada equipe vê só a própria UBS |
+| Painel da equipe da UBS com semáforo de adesão | ✅ Página "Equipe da UBS" no Streamlit: contagem por cor, cartões de busca ativa e tabela com todos os pacientes, atualizada sozinha a cada 5 segundos. A regra do semáforo fica na API ([`api/semaforo.py`](api/semaforo.py)) e cada equipe vê só a própria UBS |
 | Hospedagem gratuita para a banca acessar | ✅ Banco, API, app e painéis publicados no Render a partir do [`render.yaml`](render.yaml), com HTTPS: o app instala no celular pelo QR code (veja [Versão online](#versão-online)) |
+| Microdados do SINAN para medir cura e abandono | ✅ 254 mil casos novos de 2014 a 2023: abandono nas coortes do Ministério (Brasil, UFs e municípios de MT), tempo até o abandono ser registrado e perfil de quem abandona ([`scripts/sinan_abandono.py`](scripts/sinan_abandono.py)) |
 | Alertas de sintomas, contatos da casa | ⏳ Próximos passos |
 
 **Decisões tomadas durante o desenvolvimento**
@@ -134,6 +190,10 @@ protótipo são **fictícios**, como previsto no Checkpoint 1 (LGPD).
 - **Dados fictícios relativos à data de hoje.** O script `api/seed.py` cria os pacientes com datas
   contadas a partir do dia em que é executado, então a demonstração sempre mostra um tratamento em
   andamento.
+- **Quem volta a registrar sai do vermelho, mas não vai direto para o verde.** As faltas só contam
+  até ontem (a dose de hoje ainda pode ser registrada), mas o registro de hoje conta a favor: a
+  paciente que estava 15 dias sem registrar e tocou em "Tomei" passa para o amarelo, com o motivo
+  "voltou a registrar hoje", porque a equipe ainda precisa entender por que ela parou.
 - **Simplificação assumida:** o protótipo considera que todas as doses supervisionadas acontecem no
   prazo. Na prática o paciente pode atrasar (o limite é 9 meses no PB e 18 no MB); recalcular o
   calendário a partir da data real da dose na UBS é a evolução prevista.
@@ -169,8 +229,16 @@ No painel, a página **Equipe da UBS** (menu lateral) usa a API: entre com **`EQ
 para ver o semáforo da UBS Jardim das Flores, onde estão o `ELO-001` e o `ELO-003`.
 A API precisa estar rodando antes do app; se não estiver, o app avisa "Sem conexão com o servidor".
 
+**Testes automáticos:** `python -m pip install -r requirements-dev.txt` e depois `python -m pytest`.
+São 34 testes das regras do calendário e do semáforo e das rotas da API, incluindo o roteiro da
+demonstração (paciente em risco de abandono toca em "Tomei" e sai do vermelho). O GitHub Actions roda
+os mesmos testes e o build do app a cada push ([`.github/workflows/testes.yml`](.github/workflows/testes.yml)).
+
 **Versão online:** o arquivo [`render.yaml`](render.yaml) publica banco, API, app e painel no
 Render (plano gratuito) de uma vez: render.com → New → Blueprint → este repositório.
+Antes de apresentar, `python scripts/acordar_online.py --manter 10` acorda a API e os painéis,
+confere o login e mostra o semáforo; com `--reiniciar`, recria os dados fictícios (o `ELO-003` volta
+ao vermelho depois dos ensaios).
 
 Sem configuração, a API usa SQLite (arquivo `api/elo.db`). Para usar PostgreSQL, veja
 [`api/README.md`](api/README.md). Detalhes de cada parte: [`api/`](api/README.md),
@@ -216,11 +284,14 @@ Sem configuração, a API usa SQLite (arquivo `api/elo.db`). Para usar PostgreSQ
 | Banco de dados | PostgreSQL (SQLite para testes locais), acessado com SQLAlchemy 2 |
 | Autenticação | JWT (PyJWT) para a sessão e Argon2id (`argon2-cffi`) para as senhas |
 | Painéis (equipe da UBS e epidemiológico) | Streamlit + Plotly + pandas; o da equipe consome a API com `requests` |
-| Dados | SINAN/TABNET (DATASUS), públicos e agregados |
+| Dados | SINAN/TABNET (DATASUS), públicos e agregados, e microdados do SINAN lidos com `pyreaddbc` e `dbfread` |
+| Análise | pandas e regressão logística com `statsmodels` |
+| Testes | pytest + `TestClient` do FastAPI, rodando no GitHub Actions a cada push |
 | Versionamento | Git + GitHub |
 
 Do que foi planejado no Checkpoint 1, ainda não entraram: Web Push (aviso garantido com o app fechado),
-Alembic (migrações), PySUS (microdados do SINAN) e Docker Compose. Eles ficam como próximos passos.
+Alembic (migrações) e Docker Compose. Eles ficam como próximos passos. Os microdados do SINAN
+entraram, lidos com `pyreaddbc` em vez do PySUS.
 
 ---
 
@@ -300,7 +371,7 @@ Todas públicas, reais e agregadas — detalhes em [`dados/README.md`](dados/REA
 |---|---|---|
 | **SINAN — Hanseníase (TABNET/DATASUS)**, casos novos por ano e sexo, Brasil, 2011–2026 | ✅ No repositório | Dimensionar o problema e mostrar a tendência |
 | **SINAN — Hanseníase (TABNET/DATASUS)**, casos novos por UF (AM, AP, MT, SP, RJ), 2001–2026 | ✅ No repositório | Escolher o recorte geográfico |
-| **Microdados do SINAN — Hanseníase** (DATASUS, via PySUS) | Próxima etapa | Cura e abandono por município — a linha de base que o Elo quer melhorar |
+| **Microdados do SINAN — Hanseníase** (DATASUS), casos de 2014 a 2023 | ✅ Analisados ([`scripts/sinan_abandono.py`](scripts/sinan_abandono.py)) | Cura e abandono por UF e por município de MT, tempo até o abandono e perfil de quem abandona: a linha de base que o Elo quer melhorar |
 | **Estimativas populacionais do IBGE** | Próxima etapa | Taxa de detecção por 100 mil habitantes |
 | **CNES** (Cadastro Nacional de Estabelecimentos de Saúde) | Próxima etapa | Localizar as UBS que tratam hanseníase |
 
@@ -406,8 +477,15 @@ elo-hanseniase/
 │   ├── modelagem/            ← modelagem do banco
 │   └── prints/               ← prints do protótipo
 ├── identidade-visual/        ← logo, paleta e tipografia
-├── scripts/tratar_dados.py   ← limpa os dados e gera os gráficos
-└── requirements.txt
+├── scripts/
+│   ├── tratar_dados.py       ← limpa os dados do TABNET e gera os gráficos
+│   ├── sinan_abandono.py     ← microdados do SINAN: abandono, tempos e perfil
+│   └── acordar_online.py     ← acorda a versão online antes de apresentar
+├── tests/                    ← testes automáticos (pytest)
+├── .github/workflows/        ← GitHub Actions: testes e build do app a cada push
+├── requirements.txt
+├── requirements-dev.txt      ← requirements.txt + o que os testes usam
+└── requirements-dados.txt    ← o que a análise dos microdados usa
 ```
 
 ---

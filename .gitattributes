@@ -1,0 +1,7 @@
+# Arquivos binários: o Git não deve converter fim de linha nem tentar mostrar diferenças de texto.
+*.pdf  binary
+*.pptx binary
+*.docx binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
