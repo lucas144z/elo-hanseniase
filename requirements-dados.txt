@@ -1,0 +1,7 @@
+# Análise dos microdados do SINAN (scripts/sinan_abandono.py).
+# Use Python 3.12 ou 3.13: o pyreaddbc ainda não tem versão pronta para o Python 3.14 no Windows.
+pandas>=2.0
+matplotlib>=3.7
+pyreaddbc>=2.0      # descompacta os arquivos .dbc do DATASUS
+dbfread>=2.0        # lê o .dbf descompactado
+statsmodels>=0.14   # regressão logística (quem abandona mais)

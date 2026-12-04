@@ -15,3 +15,6 @@ dev-dist/
 
 # Banco local do protótipo (recriado com python -m api.seed)
 api/*.db
+
+# Microdados do SINAN (baixados por scripts/sinan_abandono.py; grandes demais para o GitHub)
+dados/brutos/sinan/

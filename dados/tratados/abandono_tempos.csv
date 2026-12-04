@@ -1,0 +1,6 @@
+﻿indicador,valor,unidade,casos_com_dado
+abandonos entre os casos novos (diagnóstico de 2014 a 2022),15018.0,casos,15018
+início do tratamento até o último comparecimento (mediana),127.0,dias,14972
+último comparecimento até o registro do abandono (mediana),184.0,dias,14556
+"doses supervisionadas recebidas por quem abandonou, PB (mediana, de 6)",3.0,doses,2593
+"doses supervisionadas recebidas por quem abandonou, MB (mediana, de 12)",5.0,doses,10704
