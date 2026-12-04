@@ -13,6 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import calendario as cal
+from . import seed
 from .auth import criar_token, paciente_logado, profissional_logado
 from .database import Base, engine, get_db
 from .models import Dose, Paciente, Profissional, Tratamento
@@ -181,3 +182,20 @@ def pacientes_da_ubs(profissional: Profissional = Depends(profissional_logado)):
     ubs = profissional.ubs
     return PainelEquipe(ubs=ubs.nome, municipio=ubs.municipio, uf=ubs.uf,
                         profissional=profissional.nome, pacientes=linhas)
+
+
+# ----------------------------------------------------------------------------- demonstração
+# Só existe na versão de demonstração (variável ELO_DEMO=1, ligada no render.yaml). Sem ela, a
+# rota nem é criada: num uso real, os dados nunca são recriados.
+if os.getenv("ELO_DEMO") == "1":
+
+    @app.post("/demo/reiniciar", status_code=status.HTTP_204_NO_CONTENT, tags=["demonstração"])
+    def reiniciar_demonstracao(
+        profissional: Profissional = Depends(profissional_logado),
+        db: Session = Depends(get_db),
+    ):
+        """Recria os pacientes fictícios com as datas relativas a hoje (o mesmo que a API faz ao
+        iniciar). Usado antes de apresentar, para o `ELO-003` voltar ao vermelho depois dos
+        ensaios. Exige o login da equipe."""
+        db.close()  # libera o banco antes de apagar e recriar as tabelas
+        seed.main()

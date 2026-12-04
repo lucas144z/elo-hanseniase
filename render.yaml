@@ -4,7 +4,7 @@
 # - A API recria os dados fictícios toda vez que inicia (python -m api.seed), então a
 #   demonstração sempre começa com um tratamento em andamento e as datas relativas a hoje.
 # - No plano gratuito, cada serviço dorme depois de 15 minutos sem uso e leva cerca de
-#   1 minuto para acordar. Abra o app e o painel alguns minutos antes de apresentar.
+#   1 minuto para acordar. Antes de apresentar: python scripts/acordar_online.py --manter 10
 # - O banco gratuito do Render expira 30 dias depois de criado.
 
 databases:
@@ -33,6 +33,10 @@ services:
           property: connectionString
       - key: ELO_SEGREDO
         generateValue: true
+      # versão de demonstração: libera POST /demo/reiniciar (recria os dados fictícios; exige o
+      # login da equipe). Use: python scripts/acordar_online.py --reiniciar
+      - key: ELO_DEMO
+        value: "1"
       - key: ELO_ORIGENS_REGEX
         value: 'https://elo-hanseniase-app(-[a-z0-9]+)?\.onrender\.com'
 

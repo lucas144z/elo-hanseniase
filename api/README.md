@@ -45,10 +45,28 @@ Sem configurar nada, a API usa SQLite (`api/elo.db`). Para usar PostgreSQL:
 | `POST /doses` | registra a dose de hoje (não duplica se já estiver registrada) |
 | `POST /equipe/login` | login da equipe da UBS (`{"codigo": "EQ-001", "senha": "..."}`) |
 | `GET /equipe/pacientes` | semáforo de adesão dos pacientes da UBS do profissional, do mais urgente ao em dia |
+| `POST /demo/reiniciar` | só na versão de demonstração (`ELO_DEMO=1`): recria os dados fictícios; exige o login da equipe |
 
 As rotas de tratamento, doses e equipe exigem o cabeçalho `Authorization: Bearer <token>`. O token
 guarda o papel de quem entrou: o do paciente não abre as rotas da equipe, e o da equipe não abre as
 do paciente.
+
+A rota `/demo/reiniciar` só é criada quando a variável `ELO_DEMO` vale `1` (ligada no
+`render.yaml`). Ela serve para o `ELO-003` voltar ao vermelho depois dos ensaios:
+`python scripts/acordar_online.py --reiniciar`. Num uso real, sem essa variável, a rota não existe.
+
+## Testes
+
+Da raiz do repositório:
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest
+```
+
+Os testes ficam em [`tests/`](../tests/) e usam um banco SQLite temporário, sem tocar no
+`api/elo.db`. Cobrem as regras do calendário e do semáforo e todas as rotas, incluindo o roteiro da
+demonstração: o `ELO-003` registra a dose e sai do vermelho no painel da equipe.
 
 ## Arquivos
 
