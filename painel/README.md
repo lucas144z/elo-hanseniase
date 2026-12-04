@@ -26,13 +26,19 @@ A enfermeira entra com o código da equipe e vê só os pacientes da própria UB
 ao em dia:
 
 - 🔴 **Risco de abandono:** 7 dias seguidos ou mais sem registrar a dose;
-- 🟡 **Atenção:** 2 a 6 dias sem registro, sem registro da última dose na UBS ou menos de 80% das
-  doses registradas nos últimos 30 dias;
+- 🟡 **Atenção:** voltou a registrar hoje depois de 2 dias ou mais sem registro, 2 a 6 dias sem
+  registro, sem registro da última dose na UBS ou menos de 80% das doses registradas nos últimos
+  30 dias;
 - 🟢 **Em dia** e ⚪ **Concluído**.
 
 A página mostra a contagem de cada cor, os cartões de **busca ativa** (motivo, última dose, adesão
 e próxima dose na UBS) e a tabela com todos os pacientes. A regra fica na API
 ([`api/semaforo.py`](../api/semaforo.py)), não no painel.
+
+**Ao vivo:** a página lê a API de novo a cada 5 segundos (variável `ELO_PAINEL_ATUALIZAR`). Quando
+um paciente toca em "Tomei", aparece um aviso no canto da tela, o cartão fica marcado como
+"atualizado agora" e a contagem de cada cor mostra a variação. Se a API não responder numa leitura,
+a página continua mostrando os últimos dados e avisa o horário deles, em vez de ficar em branco.
 
 ## Painel epidemiológico
 
